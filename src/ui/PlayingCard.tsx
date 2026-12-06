@@ -49,10 +49,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
 
   const sizeClass =
     size === 'sm'
-      ? 'w-[70px] h-[98px]'
+      ? 'w-[78px] h-[109px] sm:w-[84px] sm:h-[118px]'
       : size === 'lg'
-        ? 'w-[100px] h-[140px] sm:w-[114px] sm:h-[160px]'
-        : 'w-[84px] h-[118px] sm:w-[104px] sm:h-[146px]';
+        ? 'w-[106px] h-[148px] sm:w-[118px] sm:h-[166px]'
+        : 'w-[96px] h-[134px] sm:w-[110px] sm:h-[154px]';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled || faceDown) return;
@@ -84,7 +84,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   const cardButton = (
     <div className="relative inline-flex flex-col items-center">
       {popText && (
-        <div className="pointer-events-none absolute -top-7 left-1/2 z-40 whitespace-nowrap rounded-md bg-neutral-900 dark:bg-white px-2 py-0.5 text-xs font-bold font-mono-tabular text-white dark:text-neutral-950 shadow-lg animate-float-pop">
+        <div className="pointer-events-none absolute -top-8 left-1/2 z-40 whitespace-nowrap rounded-md bg-neutral-900 dark:bg-white px-2.5 py-1 text-xs sm:text-sm font-bold font-mono-tabular text-white dark:text-neutral-950 shadow-lg animate-float-pop">
           {popText}
         </div>
       )}
@@ -128,13 +128,13 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         )}
 
         {!faceDown && isTrump && !debilitated && (
-          <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-amber-500 px-1.5 py-0.2 text-[9px] font-bold tracking-wide text-neutral-950 shadow">
+          <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-amber-500 px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold tracking-wide text-neutral-950 shadow">
             TRIUNFO
           </span>
         )}
 
         {!faceDown && card.bonusChips > 0 && (
-          <span className="pointer-events-none absolute -top-1.5 -left-1.5 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold font-mono-tabular text-white shadow">
+          <span className="pointer-events-none absolute -top-1.5 -left-1.5 rounded bg-blue-600 px-1.5 py-0.5 text-[11px] font-bold font-mono-tabular text-white shadow">
             +{card.bonusChips}
           </span>
         )}

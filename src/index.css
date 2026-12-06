@@ -10,6 +10,14 @@
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+    background-color: #fafafa;
+    overflow-x: clip;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0f0f0f;
   }
 
   body {
@@ -17,7 +25,7 @@
     padding: 0;
     background-color: #fafafa;
     color: #171717;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   html.dark body {

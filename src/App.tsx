@@ -77,6 +77,7 @@ import { KOFI_URL, KofiToast } from './ui/KofiToast';
 import {
   BazaTypesPanel,
   DeckViewerPanel,
+  HowToPlayModal,
   IOSInstallModal,
   ModalShell,
   RunEndScreen,
@@ -123,6 +124,7 @@ export default function App() {
 
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSModal, setShowIOSModal] = useState(false);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   const [mobileTab, setMobileTab] = useState<MobileTab>('mesa');
   const [modalView, setModalView] = useState<'deck' | 'bazas' | null>(null);
@@ -988,9 +990,14 @@ export default function App() {
           onToggleTheme={() => setDarkMode((d) => !d)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onInstallPwa={handleInstallPwa}
+          onOpenGuide={() => {
+            soundEngine.playButtonClick();
+            setShowGuideModal(true);
+          }}
           onResumeRun={handleResumeRun}
           onStartNewRun={handleStartNewRun}
         />
+        {showGuideModal && <HowToPlayModal onClose={() => setShowGuideModal(false)} />}
         {showIOSModal && <IOSInstallModal onClose={() => setShowIOSModal(false)} />}
         <KofiToast />
       </>
@@ -1052,7 +1059,7 @@ export default function App() {
 
       {/* Main Playmat Workspace */}
       <main
-        className={`relative flex-1 min-w-0 pb-20 lg:pb-6 overflow-x-hidden ${
+        className={`relative flex-1 min-w-0 pb-20 lg:pb-6 overflow-x-clip ${
           darkMode ? 'table-felt-dark' : 'table-felt-light'
         } ${shakeMode === 'lg' ? 'animate-shake-lg' : shakeMode === 'sm' ? 'animate-shake-sm' : ''}`}
       >
@@ -1087,17 +1094,17 @@ export default function App() {
           <div className="lg:hidden p-4 space-y-5">
             <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold">
+                <h2 className="text-base font-extrabold">
                   Parroquianos ({run.jokers.length}/{run.maxJokers})
                 </h2>
-                <span className="text-xs text-neutral-500">Reordenables</span>
+                <span className="text-xs sm:text-sm text-neutral-500">Reordenables</span>
               </div>
               {run.jokers.length === 0 ? (
-                <p className="text-xs text-neutral-500">
+                <p className="text-sm text-neutral-500">
                   Aún no tienes Parroquianos. Visita La Taberna tras superar una Ciega.
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-3">
                   {run.jokers.map((j, idx) => (
                     <JokerSlot
                       key={j.uid}
@@ -1123,13 +1130,13 @@ export default function App() {
                 </div>
               )}
               {mobileInspectJoker && (
-                <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 p-3 text-xs">
+                <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 p-3.5 text-sm">
                   <div className="flex items-center justify-between font-bold">
                     <span>{JOKER_CATALOG[mobileInspectJoker.id].name}</span>
                     <button
                       type="button"
                       onClick={() => setMobileInspectJoker(null)}
-                      className="text-neutral-500"
+                      className="text-neutral-500 min-h-[36px] px-2"
                     >
                       Cerrar
                     </button>
@@ -1154,12 +1161,19 @@ export default function App() {
             </div>
 
             <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-3">
-              <h3 className="text-sm font-extrabold">Opciones y Soporte</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <h3 className="text-base font-extrabold">Opciones y Guía</h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowGuideModal(true)}
+                  className="col-span-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm font-bold"
+                >
+                  Cómo jugar y mecánicas
+                </button>
                 <button
                   type="button"
                   onClick={() => setCrtEnabled((c) => !c)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-semibold"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-semibold"
                 >
                   <Monitor className="w-4 h-4" />
                   CRT: {crtEnabled ? 'Sí' : 'No'}
@@ -1167,7 +1181,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setScreen('deck_select')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-semibold"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-semibold"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Barajas
@@ -1177,7 +1191,7 @@ export default function App() {
                 href={KOFI_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-neutral-900 dark:bg-white text-xs font-bold text-white dark:text-neutral-950"
+                className="w-full inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-neutral-900 dark:bg-white text-sm font-bold text-white dark:text-neutral-950"
               >
                 <KofiCupSvg className="w-4 h-4" />
                 Donación en Ko-fi
@@ -1193,7 +1207,7 @@ export default function App() {
             <div className="border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/75 dark:bg-neutral-900/75 backdrop-blur-sm px-3 sm:px-6 py-3">
               <div className="mx-auto max-w-5xl flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 {/* Parroquianos Rack */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain pb-1">
                   <div className="hidden sm:flex flex-col justify-center pr-2 border-r border-neutral-200 dark:border-neutral-800 shrink-0">
                     <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       Parroquianos
@@ -1250,7 +1264,7 @@ export default function App() {
                 </div>
 
                 {/* Consumables Rack */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 shrink-0">
+                <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain pb-1 shrink-0">
                   <div className="hidden sm:flex flex-col justify-center pr-2 border-r border-neutral-200 dark:border-neutral-800 shrink-0">
                     <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       Consumibles
@@ -1447,13 +1461,13 @@ export default function App() {
 
           {/* Active Brisca Card Table */}
           {screen === 'playing' && round && (
-            <section className="mx-auto max-w-5xl px-3 sm:px-6 py-4 flex flex-col justify-between min-h-[calc(100dvh-190px)] lg:min-h-[calc(100vh-145px)] gap-4">
+            <section className="mx-auto max-w-5xl px-3 sm:px-6 py-3.5 sm:py-4 flex flex-col justify-between min-h-[calc(100dvh-176px)] lg:min-h-[calc(100vh-145px)] gap-4">
               {/* Top Mesa Status & Blind Cleared Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
                   {arrastreNow ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 px-2.5 py-1 font-bold text-amber-800 dark:text-amber-300">
-                      <AlertTriangle className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 px-3 py-1 font-bold text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="w-4 h-4" />
                       Fase de Arrastre (x1.5 Mult)
                     </span>
                   ) : (
@@ -1466,7 +1480,7 @@ export default function App() {
                     <span className="inline-flex items-center gap-1.5 font-semibold text-neutral-700 dark:text-neutral-200">
                       <span aria-hidden="true">·</span>
                       Triunfo:
-                      <SuitGlyph suit={round.trumpSuit} className="w-4 h-4 inline" />
+                      <SuitGlyph suit={round.trumpSuit} className="w-5 h-5 inline" />
                       <strong>{SUIT_NAMES[round.trumpSuit]}</strong>
                       {hasActiveJoker(run.jokers, 'doble_triunfo', round.bossId) &&
                         round.trumpSuit !== 'oros' && <span>+ Oros</span>}
@@ -1481,7 +1495,7 @@ export default function App() {
                     type="button"
                     disabled={isResolving}
                     onClick={() => finishBlindAndCashOut(run, round)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-white shadow-lg transition-colors disabled:opacity-50 whitespace-nowrap"
+                    className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg transition-colors disabled:opacity-50 whitespace-nowrap"
                   >
                     <Store className="w-4 h-4" />
                     ¡Ciega Superada! Ir a La Taberna
@@ -1490,25 +1504,25 @@ export default function App() {
               </div>
 
               {/* Rival Hand + Center Battle Arena + Mazo/Muestra */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center my-auto">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 sm:gap-6 items-center my-auto">
                 {/* Center Arena */}
-                <div className="flex flex-col items-center justify-center gap-5">
+                <div className="flex flex-col items-center justify-center gap-4">
                   {/* Rival mini backs */}
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="flex items-center justify-center gap-2">
                     {round.rivalHand.map((rc) => (
-                      <div key={rc.id} className="w-9 h-12 sm:w-11 sm:h-15 opacity-90">
+                      <div key={rc.id} className="w-11 h-[62px] sm:w-12 sm:h-[68px] opacity-95">
                         <CardBackArt />
                       </div>
                     ))}
                     {round.rivalHand.length === 0 && (
-                      <span className="text-xs text-neutral-400">Rival sin cartas</span>
+                      <span className="text-xs sm:text-sm text-neutral-400">Rival sin cartas</span>
                     )}
                   </div>
 
                   {/* Trick Battle Zone */}
-                  <div className="w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm p-4 sm:p-5 flex items-center justify-around gap-4 min-h-[175px]">
-                    <div className="flex flex-col items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                  <div className="w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/85 dark:bg-neutral-900/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-around gap-3 sm:gap-5 min-h-[195px]">
+                    <div className="flex flex-col items-center gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-neutral-600 dark:text-neutral-300">
                         Rival {round.currentLeader === 'rival' ? '(Sale)' : ''}
                       </span>
                       {round.tableRivalCard ? (
@@ -1527,23 +1541,23 @@ export default function App() {
                           size="md"
                         />
                       ) : (
-                        <div className="w-[84px] h-[118px] sm:w-[104px] sm:h-[146px] rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs text-neutral-400">
+                        <div className="w-[96px] h-[134px] sm:w-[110px] sm:h-[154px] rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs sm:text-sm font-medium text-neutral-400 text-center px-2">
                           {round.turnOwner === 'rival' ? 'Pensando…' : 'Esperando'}
                         </div>
                       )}
                     </div>
 
                     <div className="flex flex-col items-center text-center">
-                      <span className="text-xs font-extrabold text-neutral-400">VS</span>
+                      <span className="text-sm font-extrabold text-neutral-400">VS</span>
                       {tableBanner && (
-                        <span className="mt-2 max-w-[130px] text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 leading-snug">
+                        <span className="mt-2 max-w-[135px] text-xs font-semibold text-neutral-700 dark:text-neutral-300 leading-snug">
                           {tableBanner}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-col items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                    <div className="flex flex-col items-center gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-neutral-600 dark:text-neutral-300">
                         Tú {round.currentLeader === 'player' ? '(Sales)' : ''}
                       </span>
                       {round.tablePlayerCard ? (
@@ -1561,7 +1575,7 @@ export default function App() {
                           size="md"
                         />
                       ) : (
-                        <div className="w-[84px] h-[118px] sm:w-[104px] sm:h-[146px] rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs text-neutral-400 text-center px-2">
+                        <div className="w-[96px] h-[134px] sm:w-[110px] sm:h-[154px] rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs sm:text-sm font-medium text-neutral-400 text-center px-2">
                           {round.turnOwner === 'player' ? 'Tu turno' : 'Espera'}
                         </div>
                       )}
@@ -1570,9 +1584,9 @@ export default function App() {
                 </div>
 
                 {/* Draw Pile & Muestra */}
-                <div className="flex md:flex-col items-center justify-center gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 p-3.5">
+                <div className="flex md:flex-col items-center justify-center gap-6 md:gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/85 dark:bg-neutral-900/85 p-3.5 sm:p-4">
                   <div className="text-center">
-                    <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 mb-1">
+                    <div className="text-xs sm:text-sm font-bold text-neutral-600 dark:text-neutral-300 mb-1.5">
                       La Muestra
                     </div>
                     {round.muestra && !round.muestraTaken ? (
@@ -1588,25 +1602,25 @@ export default function App() {
                         debilitated={isCardDebilitated(round.muestra, round.bossId)}
                       />
                     ) : (
-                      <div className="w-[70px] h-[98px] rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-[10px] text-neutral-400 text-center px-1">
+                      <div className="w-[78px] h-[109px] sm:w-[84px] sm:h-[118px] rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs text-neutral-400 text-center px-1">
                         Mazo vacío
                       </div>
                     )}
                   </div>
 
                   <div className="text-center">
-                    <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 mb-1">
+                    <div className="text-xs sm:text-sm font-bold text-neutral-600 dark:text-neutral-300 mb-1.5">
                       Mazo ({round.drawPile.length})
                     </div>
                     {round.drawPile.length > 0 ? (
-                      <div className="w-[70px] h-[98px] relative">
+                      <div className="w-[78px] h-[109px] sm:w-[84px] sm:h-[118px] relative">
                         <CardBackArt />
-                        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
+                        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/85 px-2 py-0.5 font-mono-tabular text-xs font-bold text-white">
                           {round.drawPile.length}
                         </span>
                       </div>
                     ) : (
-                      <div className="w-[70px] h-[98px] rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-[10px] text-neutral-400">
+                      <div className="w-[78px] h-[109px] sm:w-[84px] sm:h-[118px] rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-xs text-neutral-400">
                         0
                       </div>
                     )}
@@ -1617,8 +1631,8 @@ export default function App() {
               {/* Contextual Action Bar (Cambio 7, Cantar 40/20, Targeting Conjuro) */}
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {targetingConsUid && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-blue-500 bg-blue-50 dark:bg-blue-950/50 px-3.5 py-2">
-                    <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
+                  <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-blue-500 bg-blue-50 dark:bg-blue-950/50 px-4 py-2.5">
+                    <span className="text-xs sm:text-sm font-bold text-blue-900 dark:text-blue-200">
                       Selecciona hasta{' '}
                       {
                         CONSUMABLE_CATALOG[
@@ -1631,9 +1645,9 @@ export default function App() {
                       type="button"
                       disabled={selectedHandIds.length === 0}
                       onClick={handleConfirmTargetedConsumable}
-                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-blue-600 px-3 py-1 text-xs font-bold text-white disabled:opacity-40"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white disabled:opacity-40"
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-4 h-4" />
                       Aplicar
                     </button>
                     <button
@@ -1642,9 +1656,9 @@ export default function App() {
                         setTargetingConsUid(null);
                         setSelectedHandIds([]);
                       }}
-                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-blue-400 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:text-blue-200"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-blue-400 px-3 py-1.5 text-xs sm:text-sm font-semibold text-blue-800 dark:text-blue-200"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                       Cancelar
                     </button>
                   </div>
@@ -1654,7 +1668,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleSwapSeven}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-2 text-xs sm:text-sm font-extrabold text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-2.5 text-sm font-extrabold text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap"
                   >
                     <ArrowLeftRight className="w-4 h-4" />
                     Cambiar 7 por Muestra
@@ -1676,7 +1690,7 @@ export default function App() {
                             canto.doblones,
                           )
                         }
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-neutral-900 dark:bg-white px-4 py-2 text-xs sm:text-sm font-extrabold text-white dark:text-neutral-950 hover:opacity-90 transition-opacity whitespace-nowrap"
+                        className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-neutral-900 dark:bg-white px-4 py-2.5 text-sm font-extrabold text-white dark:text-neutral-950 hover:opacity-90 transition-opacity whitespace-nowrap"
                       >
                         <Music className="w-4 h-4 text-amber-400 dark:text-amber-600" />
                         Cantar las {canto.isCuarenta ? '40' : '20'} ({SUIT_NAMES[canto.suit]} · +
@@ -1687,8 +1701,8 @@ export default function App() {
               </div>
 
               {/* Player Hand */}
-              <div className="flex flex-col items-center gap-2 pb-2">
-                <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+              <div className="flex flex-col items-center gap-2.5 pb-2">
+                <div className="text-sm font-bold text-neutral-600 dark:text-neutral-300">
                   {targetingConsUid
                     ? 'Toca las cartas de tu mano para aplicar el Conjuro'
                     : isResolving
@@ -1736,6 +1750,7 @@ export default function App() {
           <BazaTypesPanel run={run} onClose={() => setModalView(null)} />
         </ModalShell>
       )}
+      {showGuideModal && <HowToPlayModal onClose={() => setShowGuideModal(false)} />}
       {showIOSModal && <IOSInstallModal onClose={() => setShowIOSModal(false)} />}
 
       {/* Recurring Ko-fi Toast (2 min initial, 10 min interval) */}

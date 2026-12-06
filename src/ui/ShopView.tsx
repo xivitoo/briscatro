@@ -358,8 +358,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
 
       {/* Booster Pack Opening Modal */}
       {activePack && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-contain">
+          <div className="w-full max-w-2xl rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto overscroll-y-contain">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-lg font-extrabold text-neutral-900 dark:text-white">
                 {selectedPackCons

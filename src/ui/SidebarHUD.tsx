@@ -78,7 +78,7 @@ export const DesktopSidebar: React.FC<SidebarHUDProps> = ({
     : 0;
 
   return (
-    <aside className="hidden lg:flex lg:w-[368px] xl:w-[392px] shrink-0 flex-col justify-between border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 h-screen sticky top-0 overflow-y-auto">
+    <aside className="hidden lg:flex lg:w-[368px] xl:w-[392px] shrink-0 flex-col justify-between border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 h-screen sticky top-0 overflow-y-auto overscroll-y-contain">
       <div className="space-y-4">
         {/* Brand Header */}
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-neutral-800">
@@ -343,27 +343,27 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
   return (
     <>
       {/* Mobile Compact Header */}
-      <header className="lg:hidden sticky top-0 z-30 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md px-3 py-2">
+      <header className="lg:hidden sticky top-0 z-30 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md px-3.5 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <a
               href={SUITE_URL}
               aria-label="Volver a la Suite"
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-5 h-5" />
             </a>
             <img
               src={withBasePath(LOGO_PATH)}
               alt="Briscatro by XivIoT"
-              className="w-8 h-8 rounded-md object-cover bg-black shrink-0"
+              className="w-9 h-9 rounded-lg object-cover bg-black shrink-0"
             />
-            <span className="text-xs font-extrabold text-neutral-900 dark:text-white truncate">
+            <span className="text-sm font-extrabold text-neutral-900 dark:text-white truncate">
               Briscatro by XivIoT
             </span>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {canInstallPwa && (
               <button
                 type="button"
@@ -371,7 +371,7 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
                 aria-label="Instalar PWA"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-5 h-5" />
               </button>
             )}
             <button
@@ -380,7 +380,7 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
               aria-label={muted ? 'Activar sonido' : 'Silenciar'}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200"
             >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
             </button>
             <button
               type="button"
@@ -388,39 +388,46 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
               aria-label="Cambiar tema"
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200"
             >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Compact Score Summary Strip */}
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-mono-tabular border-t border-neutral-100 dark:border-neutral-800 pt-1.5">
+        {/* Score Summary Strip */}
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs sm:text-sm font-mono-tabular border-t border-neutral-100 dark:border-neutral-800 pt-2">
           <div className="truncate">
             {round ? (
               <span>
-                <strong className="text-neutral-900 dark:text-white">
+                <strong className="text-sm text-neutral-900 dark:text-white">
                   {round.currentScore.toLocaleString('es-ES')}
                 </strong>
                 <span className="text-neutral-500">
-                  /{round.targetScore.toLocaleString('es-ES')}
+                  {' '}
+                  / {round.targetScore.toLocaleString('es-ES')}
                 </span>
               </span>
             ) : (
-              <span className="font-sans font-semibold text-neutral-700 dark:text-neutral-300">
+              <span className="font-sans font-bold text-neutral-700 dark:text-neutral-300">
                 {run.shop ? 'La Taberna' : 'Ciegas'}
               </span>
             )}
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="font-bold text-blue-600 dark:text-blue-400">{liveChips}</span>
-            <span className="text-neutral-400">×</span>
-            <span className="font-bold text-red-600 dark:text-red-400">{liveMult}</span>
+            <span className="rounded bg-blue-600/15 px-2 py-0.5 font-extrabold text-blue-700 dark:text-blue-300">
+              {liveChips}
+            </span>
+            <span className="text-neutral-400 font-bold">×</span>
+            <span className="rounded bg-red-600/15 px-2 py-0.5 font-extrabold text-red-700 dark:text-red-300">
+              {liveMult}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-amber-600 dark:text-amber-400">
+          <div className="flex items-center gap-2.5">
+            <span className="font-extrabold text-amber-600 dark:text-amber-400">
               {run.doblones}D
             </span>
-            <span className="text-neutral-500">Ap.{run.ante}</span>
+            <span className="font-semibold text-neutral-500">
+              Ap.{run.ante}/{run.endlessMode ? '∞' : '8'}
+            </span>
           </div>
         </div>
       </header>
@@ -428,42 +435,42 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
       {/* Mobile Fixed Bottom Tab Bar */}
       <nav
         aria-label="Navegación móvil"
-        className="tab-bar-mobile lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md grid grid-cols-3 h-14"
+        className="tab-bar-mobile lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md grid grid-cols-3 h-16"
       >
         <button
           type="button"
           onClick={() => onChangeMobileTab('mesa')}
-          className={`flex flex-col items-center justify-center min-h-[44px] text-[11px] font-semibold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] text-xs font-bold transition-colors ${
             mobileTab === 'mesa'
               ? 'text-neutral-900 dark:text-white'
               : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
-          <Layers className="w-4 h-4 mb-0.5" />
+          <Layers className="w-5 h-5 mb-0.5" />
           Mesa
         </button>
         <button
           type="button"
           onClick={() => onChangeMobileTab('parroquianos')}
-          className={`flex flex-col items-center justify-center min-h-[44px] text-[11px] font-semibold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] text-xs font-bold transition-colors ${
             mobileTab === 'parroquianos'
               ? 'text-neutral-900 dark:text-white'
               : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
-          <Coins className="w-4 h-4 mb-0.5" />
+          <Coins className="w-5 h-5 mb-0.5" />
           Parroquianos ({run.jokers.length})
         </button>
         <button
           type="button"
           onClick={() => onChangeMobileTab('bazas')}
-          className={`flex flex-col items-center justify-center min-h-[44px] text-[11px] font-semibold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] text-xs font-bold transition-colors ${
             mobileTab === 'bazas'
               ? 'text-neutral-900 dark:text-white'
               : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
-          <BookOpen className="w-4 h-4 mb-0.5" />
+          <BookOpen className="w-5 h-5 mb-0.5" />
           Bazas y Reglas
         </button>
       </nav>
