@@ -1,0 +1,8 @@
+{
+  "name": "Briscatro by XivIoT",
+  "description": "Roguelike de construcción de mazos que fusiona la Brisca española con las mecánicas y sinergias de Balatro. PWA instalable 100 % offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
