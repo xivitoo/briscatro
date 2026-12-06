@@ -41,7 +41,7 @@ interface SidebarHUDProps {
 }
 
 export const LOGO_PATH = 'assets/aistudio/Gemini_Generated_Image_hq56iphq56iphq56_db28fdf2.jpg';
-export const SUITE_URL = 'https://xivitoo.github.io/';
+export const SUITE_URL = 'https://xiviot.com/';
 
 export const DesktopSidebar: React.FC<SidebarHUDProps> = ({
   run,

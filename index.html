@@ -17,13 +17,21 @@
     <meta name="publisher" content="XivIoT" />
     <meta name="creator" content="XivIoT" />
     <meta name="application-name" content="Briscatro by XivIoT" />
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <meta name="geo.region" content="ES" />
 
     <!-- Canonical & Hreflang -->
-    <link rel="canonical" href="https://xivitoo.github.io/briscatro/" />
-    <link rel="alternate" hreflang="es-ES" href="https://xivitoo.github.io/briscatro/" />
-    <link rel="alternate" hreflang="x-default" href="https://xivitoo.github.io/briscatro/" />
+    <link rel="canonical" href="https://xiviot.com/briscatro/" />
+    <link rel="alternate" hreflang="es" href="https://xiviot.com/briscatro/" />
+    <link rel="alternate" hreflang="es-ES" href="https://xiviot.com/briscatro/" />
+    <link rel="alternate" hreflang="x-default" href="https://xiviot.com/briscatro/" />
 
     <!-- PWA & Icons -->
     <meta name="theme-color" content="#000000" />
@@ -40,25 +48,29 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="Briscatro by XivIoT" />
-    <meta property="og:url" content="https://xivitoo.github.io/briscatro/" />
+    <meta property="og:url" content="https://xiviot.com/briscatro/" />
     <meta property="og:title" content="Briscatro by XivIoT – Roguelike de Brisca Española" />
     <meta
       property="og:description"
       content="Juega gratis a Briscatro by XivIoT: fusiona la Brisca española con sinergias roguelike de cartas, Parroquianos y Arrastre. PWA instalable y 100 % offline."
     />
-    <meta property="og:image" content="https://xivitoo.github.io/briscatro/og-image.jpg" />
+    <meta property="og:image" content="https://xiviot.com/briscatro/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://xiviot.com/briscatro/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logotipo oficial de Briscatro by XivIoT" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://xiviot.com/briscatro/" />
     <meta name="twitter:title" content="Briscatro by XivIoT – Roguelike de Brisca Española" />
     <meta
       name="twitter:description"
       content="Juega gratis a Briscatro by XivIoT: fusiona la Brisca española con sinergias roguelike de cartas, Parroquianos y Arrastre. PWA instalable y 100 % offline."
     />
-    <meta name="twitter:image" content="https://xivitoo.github.io/briscatro/og-image.jpg" />
+    <meta name="twitter:image" content="https://xiviot.com/briscatro/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Logotipo oficial de Briscatro by XivIoT" />
 
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -75,36 +87,99 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://xivitoo.github.io/#organization",
+            "@id": "https://xiviot.com/#organization",
             "name": "XivIoT",
-            "url": "https://xivitoo.github.io/",
-            "logo": "https://xivitoo.github.io/briscatro/pwa-512x512.png"
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://xivitoo.github.io/briscatro/#website",
-            "url": "https://xivitoo.github.io/briscatro/",
-            "name": "Briscatro by XivIoT",
-            "inLanguage": "es-ES",
-            "publisher": {
-              "@id": "https://xivitoo.github.io/#organization"
+            "url": "https://xiviot.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://xiviot.com/briscatro/pwa-512x512.png",
+              "width": 512,
+              "height": 512
             }
           },
           {
-            "@type": ["VideoGame", "WebApplication"],
-            "@id": "https://xivitoo.github.io/briscatro/#game",
+            "@type": "WebSite",
+            "@id": "https://xiviot.com/briscatro/#website",
+            "url": "https://xiviot.com/briscatro/",
             "name": "Briscatro by XivIoT",
-            "url": "https://xivitoo.github.io/briscatro/",
+            "inLanguage": "es-ES",
+            "publisher": {
+              "@id": "https://xiviot.com/#organization"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://xiviot.com/briscatro/#webpage",
+            "url": "https://xiviot.com/briscatro/",
+            "name": "Briscatro by XivIoT – Roguelike de Brisca Española",
+            "description": "Juega gratis a Briscatro by XivIoT: fusiona la Brisca española con sinergias roguelike de cartas, Parroquianos y Arrastre. PWA instalable y 100 % offline.",
+            "inLanguage": "es-ES",
+            "isPartOf": {
+              "@id": "https://xiviot.com/briscatro/#website"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://xiviot.com/briscatro/og-image.jpg",
+              "width": 1200,
+              "height": 630
+            },
+            "breadcrumb": {
+              "@id": "https://xiviot.com/briscatro/#breadcrumb"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://xiviot.com/briscatro/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Suite XivIoT",
+                "item": "https://xiviot.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Briscatro by XivIoT",
+                "item": "https://xiviot.com/briscatro/"
+              }
+            ]
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://xiviot.com/briscatro/#game",
+            "name": "Briscatro by XivIoT",
+            "url": "https://xiviot.com/briscatro/",
             "description": "Roguelike de construcción de mazos que fusiona las reglas clásicas de la Brisca española con sinergias de Parroquianos, Conjuros, Arrastre y puntuación Fichas por Mult.",
             "inLanguage": "es-ES",
             "genre": ["Roguelike", "Card Game", "Deckbuilder"],
+            "playMode": "SinglePlayer",
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "value": 1
+            },
             "gamePlatform": ["Web Browser", "PWA", "Desktop", "Mobile"],
             "applicationCategory": "GameApplication",
             "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. HTML5 & Web Audio API.",
             "author": {
-              "@id": "https://xivitoo.github.io/#organization"
+              "@id": "https://xiviot.com/#organization"
             },
-            "image": "https://xivitoo.github.io/briscatro/og-image.jpg",
+            "publisher": {
+              "@id": "https://xiviot.com/#organization"
+            },
+            "isPartOf": {
+              "@id": "https://xiviot.com/briscatro/#website"
+            },
+            "image": "https://xiviot.com/briscatro/og-image.jpg",
+            "screenshot": "https://xiviot.com/briscatro/og-image.jpg",
+            "featureList": [
+              "Baraja española de 40 cartas vectoriales SVG",
+              "20 Parroquianos y 16 Consumibles con sinergias",
+              "Cambio del Siete, Cantar las 40/20 y fase de Arrastre obligatorio",
+              "8 Apuestas progresivas, Ciegas Jefe y Modo Infinito",
+              "Aplicación Web Progresiva (PWA) 100 % offline"
+            ],
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -179,6 +254,7 @@
     <div id="root">
       <main style="max-width:760px;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;">
         <header>
+          <p><a href="https://xiviot.com/">Volver a la Suite XivIoT</a></p>
           <h1>Briscatro by XivIoT – Roguelike de Brisca Española</h1>
           <p>
             Juego roguelike de construcción de mazos que fusiona las reglas tradicionales de la Brisca española
