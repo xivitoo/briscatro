@@ -302,6 +302,70 @@ export const JOKER_CATALOG: Record<JokerId, JokerDefinition> = {
     description: 'Reactiva todas las cartas puntuadas 1 vez adicional por cada Parroquiano que poseas.',
     shortHint: 'Reactiva por Parroquiano',
   },
+  el_mesonero: {
+    id: 'el_mesonero',
+    name: 'Racha del Mesonero',
+    rarity: 'Poco Común',
+    cost: 6,
+    description: 'Gana +4 Mult acumulativo por cada baza ganada seguida; si pierdes una baza vuelve a 0.',
+    shortHint: '+4 Mult / baza seguida',
+  },
+  el_imitador: {
+    id: 'el_imitador',
+    name: 'El Imitador',
+    rarity: 'Raro',
+    cost: 10,
+    description: 'Copia la habilidad del Parroquiano situado inmediatamente a su derecha.',
+    shortHint: 'Copia al Parroquiano derecho',
+  },
+  rey_loco: {
+    id: 'rey_loco',
+    name: 'El Rey Loco',
+    rarity: 'Raro',
+    cost: 9,
+    description: 'Al ganar con Rey (12) o Caballo (11), suma +25 Fichas extra y aplica x1.5 Mult.',
+    shortHint: 'Figuras: +25F y x1.5 Mult',
+  },
+  todo_al_rojo: {
+    id: 'todo_al_rojo',
+    name: 'Todo al Rojo',
+    rarity: 'Poco Común',
+    cost: 6,
+    description: 'Cada carta de Oros o Copas puntuada da +10 Mult; Espadas y Bastos restan -15 Fichas.',
+    shortHint: '+10M Oros/Copas · -15F resto',
+  },
+  furia_tablero: {
+    id: 'furia_tablero',
+    name: 'Furia del Tablero',
+    rarity: 'Raro',
+    cost: 8,
+    description: 'Gana +0.5x Mult permanente cada vez que se rompe Cristal o destruyes una carta.',
+    shortHint: '+0.5x Mult / carta rota',
+  },
+  el_cantaor: {
+    id: 'el_cantaor',
+    name: 'El Cantaor',
+    rarity: 'Poco Común',
+    cost: 7,
+    description: 'Los cantes valen el doble y este Parroquiano gana +10 Mult (40) o +5 Mult (20) permanente.',
+    shortHint: 'Cantes x2 · +Mult perm.',
+  },
+  caos_mazo: {
+    id: 'caos_mazo',
+    name: 'Caos del Mazo',
+    rarity: 'Legendario',
+    cost: 13,
+    description: 'Si tienes >40 cartas en baraja, x2.5 Mult. Al ganar con carta mejorada, añade una copia mejorada de la rival.',
+    shortHint: 'x2.5M (+40 cartas) · Clona rival',
+  },
+  mano_fantasma: {
+    id: 'mano_fantasma',
+    name: 'Mano Fantasma',
+    rarity: 'Legendario',
+    cost: 14,
+    description: 'Todas las cartas en tu mano activan sus Materiales y Sellos (Oro, Cristal, Nacarada, Acero, Rojo) al ganar.',
+    shortHint: 'Activa mejoras de tu mano',
+  },
 };
 
 export const ALL_JOKER_IDS = Object.keys(JOKER_CATALOG) as JokerId[];
@@ -371,6 +435,22 @@ export const CONSUMABLE_CATALOG: Record<ConsumableId, ConsumableDefinition> = {
     cost: 4,
     targetCount: 1,
     description: 'Añade un Sello Rojo a 1 carta seleccionada (se reactiva 1 vez extra al puntuar).',
+  },
+  ritual_relampago: {
+    id: 'ritual_relampago',
+    name: 'Ritual Dorado',
+    category: 'conjuro',
+    cost: 4,
+    targetCount: 1,
+    description: 'Estampa Sello Dorado (+2 Doblones al jugar) y +20 Fichas permanentes a 1 carta.',
+  },
+  metamorfosis: {
+    id: 'metamorfosis',
+    name: 'Metamorfosis',
+    category: 'conjuro',
+    cost: 4,
+    targetCount: 1,
+    description: 'Convierte 1 carta seleccionada en Nacarada (+12 Mult) y sube 1 rango su fuerza.',
   },
 
   // 5 Reglas de Taberna
@@ -445,6 +525,22 @@ export const CONSUMABLE_CATALOG: Record<ConsumableId, ConsumableDefinition> = {
     targetCount: 0,
     description: 'Duplica 1 de tus Parroquianos al azar y destruye todos los demás.',
   },
+  pacto_caos: {
+    id: 'pacto_caos',
+    name: 'Pacto del Caos',
+    category: 'pacto',
+    cost: 6,
+    targetCount: 0,
+    description: 'Transforma 6 cartas al azar con Materiales/Sellos aleatorios, +15 Doblones y +1 Conjuro.',
+  },
+  pacto_leyenda: {
+    id: 'pacto_leyenda',
+    name: 'Pacto Legendario',
+    category: 'pacto',
+    cost: 8,
+    targetCount: 0,
+    description: 'Invoca 1 Parroquiano Legendario aleatorio (si hay hueco), pero destruye 4 cartas de tu baraja.',
+  },
 };
 
 export const CONJURO_IDS: ConsumableId[] = [
@@ -456,6 +552,8 @@ export const CONJURO_IDS: ConsumableId[] = [
   'el_gemelo',
   'ascenso',
   'sello_real',
+  'ritual_relampago',
+  'metamorfosis',
 ];
 
 export const REGLA_IDS: ConsumableId[] = [
@@ -470,6 +568,8 @@ export const PACTO_IDS: ConsumableId[] = [
   'pacto_sangre',
   'pacto_ambicion',
   'pacto_clonacion',
+  'pacto_caos',
+  'pacto_leyenda',
 ];
 
 export const VOUCHER_CATALOG: Record<VoucherId, VoucherDefinition> = {
@@ -497,6 +597,12 @@ export const VOUCHER_CATALOG: Record<VoucherId, VoucherDefinition> = {
     cost: 8,
     description: 'Las renovaciones (Reroll) en La Taberna cuestan 2 Doblones menos.',
   },
+  licencia_leyenda: {
+    id: 'licencia_leyenda',
+    name: 'Licencia de Leyenda',
+    cost: 12,
+    description: 'Aumenta drásticamente la aparición de Parroquianos Raros/Legendarios y rebaja La Taberna.',
+  },
 };
 
 export const STARTER_DECKS: Record<StarterDeckId, StarterDeckDefinition> = {
@@ -523,6 +629,18 @@ export const STARTER_DECKS: Record<StarterDeckId, StarterDeckDefinition> = {
     name: 'Baraja de Cristal',
     description: '4 cartas aleatorias comienzan en Cristal (x2 Mult), pero los objetivos enemigos escalan x1.5.',
     unlockRequirementText: 'Supera la Apuesta 8 por primera vez.',
+  },
+  caos: {
+    id: 'caos',
+    name: 'Baraja del Caos',
+    description: 'Empiezas con 1 Parroquiano al azar, 6 cartas mejoradas y 2 Conjuros iniciales.',
+    unlockRequirementText: 'Alcanza la Apuesta 4 o consigue una baza de 2.000 puntos.',
+  },
+  arrastre_eterno: {
+    id: 'arrastre_eterno',
+    name: 'Baraja del Arrastre',
+    description: 'Baraja compacta de 32 cartas (sin 2 ni 4), Baza de Arrastre Nivel 3 y +1 hueco de Consumible.',
+    unlockRequirementText: 'Alcanza la Apuesta 6 o consigue una baza de 4.000 puntos.',
   },
 };
 
@@ -566,6 +684,16 @@ export const BOSS_CATALOG: Record<BossId, BossDefinition> = {
     id: 'el_inquisidor',
     name: 'El Inquisidor',
     description: 'Debilita tu Parroquiano situado más a la izquierda en cada baza.',
+  },
+  el_espejo: {
+    id: 'el_espejo',
+    name: 'El Espejo Oscuro',
+    description: 'Las cartas numéricas del 2 al 7 quedan debilitadas durante toda la ronda.',
+  },
+  el_recaudador: {
+    id: 'el_recaudador',
+    name: 'El Recaudador',
+    description: 'Jugar una carta con Material o Sello cuesta 1 Doblón (si tienes saldo).',
   },
 };
 

@@ -139,7 +139,10 @@ export const DesktopSidebar: React.FC<SidebarHUDProps> = ({
                   Puntuación
                 </span>
                 <div className="font-mono-tabular text-right">
-                  <span className="text-xl font-extrabold text-neutral-900 dark:text-white">
+                  <span
+                    key={round.currentScore}
+                    className="inline-block text-xl font-extrabold text-neutral-900 dark:text-white animate-stat-pop"
+                  >
                     {round.currentScore.toLocaleString('es-ES')}
                   </span>
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -174,7 +177,12 @@ export const DesktopSidebar: React.FC<SidebarHUDProps> = ({
           </div>
 
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <div className="rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-600/30 p-2.5 text-center">
+            <div
+              key={`chips-${liveChips}`}
+              className={`rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-600/30 p-2.5 text-center ${
+                liveChips > 0 ? 'animate-stat-pop' : ''
+              }`}
+            >
               <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
                 Fichas
               </div>
@@ -187,7 +195,12 @@ export const DesktopSidebar: React.FC<SidebarHUDProps> = ({
               ×
             </span>
 
-            <div className="rounded-xl bg-red-600/10 dark:bg-red-500/15 border border-red-600/30 p-2.5 text-center">
+            <div
+              key={`mult-${liveMult}`}
+              className={`rounded-xl bg-red-600/10 dark:bg-red-500/15 border border-red-600/30 p-2.5 text-center ${
+                liveMult > 1 ? 'animate-stat-pop' : ''
+              }`}
+            >
               <div className="text-[10px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400">
                 Mult
               </div>
@@ -413,11 +426,21 @@ export const MobileHeaderAndTabs: React.FC<SidebarHUDProps> = ({
             )}
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="rounded bg-blue-600/15 px-2 py-0.5 font-extrabold text-blue-700 dark:text-blue-300">
+            <span
+              key={`m-chips-${liveChips}`}
+              className={`rounded bg-blue-600/15 px-2 py-0.5 font-extrabold text-blue-700 dark:text-blue-300 ${
+                liveChips > 0 ? 'animate-stat-pop' : ''
+              }`}
+            >
               {liveChips}
             </span>
             <span className="text-neutral-400 font-bold">×</span>
-            <span className="rounded bg-red-600/15 px-2 py-0.5 font-extrabold text-red-700 dark:text-red-300">
+            <span
+              key={`m-mult-${liveMult}`}
+              className={`rounded bg-red-600/15 px-2 py-0.5 font-extrabold text-red-700 dark:text-red-300 ${
+                liveMult > 1 ? 'animate-stat-pop' : ''
+              }`}
+            >
               {liveMult}
             </span>
           </div>

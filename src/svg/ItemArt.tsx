@@ -49,6 +49,14 @@ export const JokerArtworkSvg: React.FC<{ id: JokerId; className?: string }> = ({
     croupier_corrupto: { bg: '#E2E8F0', fg: '#0F172A', accent: '#DC2626' },
     coleccionista: { bg: '#ECFDF5', fg: '#064E3B', accent: '#10B981' },
     leyenda_meson: { bg: '#171717', fg: '#FAFAFA', accent: '#F59E0B' },
+    el_mesonero: { bg: '#FFF7ED', fg: '#7C2D12', accent: '#F97316' },
+    el_imitador: { bg: '#ECFEFF', fg: '#164E63', accent: '#06B6D4' },
+    rey_loco: { bg: '#FEF2F2', fg: '#991B1B', accent: '#F59E0B' },
+    todo_al_rojo: { bg: '#FFE4E6', fg: '#881337', accent: '#E11D48' },
+    furia_tablero: { bg: '#FAF5FF', fg: '#581C87', accent: '#D946EF' },
+    el_cantaor: { bg: '#FEFCE8', fg: '#713F12', accent: '#EA580C' },
+    caos_mazo: { bg: '#1E1B4B', fg: '#E0E7FF', accent: '#38BDF8' },
+    mano_fantasma: { bg: '#0F172A', fg: '#F8FAFC', accent: '#A855F7' },
   };
   const p = palette[id];
 
@@ -197,6 +205,58 @@ export const JokerArtworkSvg: React.FC<{ id: JokerId; className?: string }> = ({
           />
         </g>
       )}
+      {id === 'el_mesonero' && (
+        <g>
+          <path d="M32 14 C38 22 43 27 43 35 C43 42 38 47 32 47 C26 47 21 42 21 35 C21 29 25 25 27 22 C28 26 31 27 32 14 Z" fill={p.accent} stroke={p.fg} strokeWidth="2" />
+          <path d="M32 29 C35 33 37 36 37 39 C37 42 35 44 32 44 C29 44 27 42 27 39 C27 36 29 33 32 29 Z" fill="#FDE68A" />
+        </g>
+      )}
+      {id === 'el_imitador' && (
+        <g>
+          <rect x="15" y="16" width="18" height="28" rx="3" fill="#FFFFFF" stroke={p.fg} strokeWidth="2" />
+          <rect x="31" y="20" width="18" height="28" rx="3" fill={p.accent} fillOpacity="0.3" stroke={p.accent} strokeWidth="2" strokeDasharray="3 2" />
+          <path d="M25 32 H39 M35 28 L39 32 L35 36" stroke={p.fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </g>
+      )}
+      {id === 'rey_loco' && (
+        <g>
+          <path d="M16 40 L20 20 L27 29 L32 16 L37 29 L44 20 L48 40 Z" fill={p.accent} stroke={p.fg} strokeWidth="2" />
+          <circle cx="26" cy="45" r="2.2" fill={p.fg} />
+          <circle cx="38" cy="45" r="2.2" fill={p.fg} />
+          <path d="M26 48 Q32 52 38 48" stroke={p.fg} strokeWidth="2" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {id === 'todo_al_rojo' && (
+        <g>
+          <circle cx="25" cy="32" r="10" fill="#F59E0B" stroke={p.fg} strokeWidth="2" />
+          <path d="M34 22 H48 L45 34 C44 38 42 40 41 40 C40 40 38 38 37 34 Z" fill={p.accent} stroke={p.fg} strokeWidth="2" />
+        </g>
+      )}
+      {id === 'furia_tablero' && (
+        <g>
+          <path d="M22 16 L40 16 L32 30 L44 30 L24 50 L29 34 L19 34 Z" fill={p.accent} stroke={p.fg} strokeWidth="1.8" strokeLinejoin="round" />
+        </g>
+      )}
+      {id === 'el_cantaor' && (
+        <g>
+          <circle cx="26" cy="40" r="6" fill={p.accent} stroke={p.fg} strokeWidth="2" />
+          <circle cx="40" cy="36" r="5" fill={p.accent} stroke={p.fg} strokeWidth="2" />
+          <path d="M32 40 V19 L45 16 V36" stroke={p.fg} strokeWidth="2.5" fill="none" strokeLinejoin="round" />
+        </g>
+      )}
+      {id === 'caos_mazo' && (
+        <g>
+          <circle cx="32" cy="32" r="15" fill="none" stroke={p.accent} strokeWidth="2.5" strokeDasharray="5 3" />
+          <path d="M22 26 Q32 16 42 26 Q32 36 22 26 Z" fill={p.accent} fillOpacity="0.35" stroke={p.fg} strokeWidth="1.8" />
+          <circle cx="32" cy="26" r="3" fill="#F59E0B" />
+          <text x="32" y="47" textAnchor="middle" fontSize="11" fontWeight="800" fill={p.fg}>x2.5</text>
+        </g>
+      )}
+      {id === 'mano_fantasma' && (
+        <g>
+          <path d="M22 44 V26 C22 23 25 23 25 26 V32 M25 22 C25 19 29 19 29 22 V32 M29 20 C29 17 33 17 33 20 V32 M33 22 C33 19 37 19 37 22 V34 L40 30 C42 28 45 30 43 33 L37 44 Z" fill={p.accent} fillOpacity="0.35" stroke={p.fg} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+      )}
     </svg>
   );
 };
@@ -255,7 +315,15 @@ export const VoucherArtworkSvg: React.FC<{ id: VoucherId; className?: string }> 
     />
     <line x1="15" y1="15" x2="15" y2="33" stroke="#D97706" strokeWidth="1.5" strokeDasharray="2 2" />
     <text x="28" y="28" textAnchor="middle" fontSize="11" fontWeight="800" fill="#92400E">
-      {id === 'hueco_parroquiano' ? '+1P' : id === 'mano_ancha' ? '+1M' : id === 'bolsillo_extra' ? '+1C' : '-2R'}
+      {id === 'hueco_parroquiano'
+        ? '+1P'
+        : id === 'mano_ancha'
+          ? '+1M'
+          : id === 'bolsillo_extra'
+            ? '+1C'
+            : id === 'reroll_barato'
+              ? '-2R'
+              : '★L'}
     </text>
   </svg>
 );
@@ -282,7 +350,11 @@ export const BossArtworkSvg: React.FC<{ id: BossId; className?: string }> = ({
                   ? '⇒'
                   : id === 'la_muralla'
                     ? '2x'
-                    : '⚡'}
+                    : id === 'el_inquisidor'
+                      ? '⚡'
+                      : id === 'el_espejo'
+                        ? '2-7'
+                        : '-1D'}
     </text>
   </svg>
 );

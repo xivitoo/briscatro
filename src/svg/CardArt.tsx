@@ -249,25 +249,124 @@ const CourtIllustration: React.FC<{ suit: Suit; rank: 10 | 11 | 12 }> = ({ suit,
         </g>
       ) : isCaballo ? (
         <g>
-          {/* Knight helmet + plume */}
-          <path d="M43 41 L50 32 L57 41 Z" fill="#CBD5E1" stroke="#334155" strokeWidth="1.2" />
-          <circle cx="50" cy="45" r="6" fill="#FDE68A" stroke="#78350F" strokeWidth="1.2" />
-          {/* Rampant horse silhouette */}
+          {/* Heraldic suit emblem behind rider */}
+          <CardPip suit={suit} cx={34} cy={57} size={14} />
+
+          {/* Horse flowing tail */}
           <path
-            d="M34 101 L37 77 C37 65 43 57 52 55 L58 45 L66 49 L62 58 C66 64 65 73 60 80 L65 101 Z"
+            d="M34 76 C28 78 26.5 87 28.5 93.5 C31 89.5 33.5 86.5 36 82 Z"
+            fill="#92400E"
+            stroke="#171717"
+            strokeWidth="1.05"
+            strokeLinejoin="round"
+          />
+
+          {/* Far legs (shaded) */}
+          <path
+            d="M39 82 L39.5 100 L43 100 L42.5 82 Z M54 81 L54.5 100 L57.5 100 L57 80 Z"
+            fill="#E5DDD0"
+            stroke="#171717"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+
+          {/* Horse mane */}
+          <path
+            d="M53 71 Q54.5 60 59 51.5 L61.5 53 Q58 61.5 56 71 Z"
+            fill="#92400E"
+            stroke="#171717"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+
+          {/* Prancing steed body, neck, head, raised foreleg & near hind leg */}
+          <path
+            d="M34 74 Q45 71.5 54 71 L59.5 52.5 L61.5 47.5 L64 52 L71 57 L69.5 61 L63.5 60 Q62 67.5 61.5 75 L67.5 71 L72 77.5 L69.5 80 L65.5 75.5 L60.5 80.5 L61.5 100 L57.8 100 L56.5 83 Q48 84.5 40.5 83 L38.5 100 L34.8 100 L34 83 Q32 78.5 34 74 Z"
+            fill="#FFFDF7"
+            stroke="#171717"
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+
+          {/* Hooves */}
+          <path
+            d="M34.8 97.5 H38.6 L38.5 100 H34.8 Z M57.6 97.5 H61.4 L61.5 100 H57.8 Z M69.5 76.2 L72 77.5 L69.5 80 L68 78.2 Z"
+            fill="#451A03"
+          />
+
+          {/* Horse eye & muzzle detail */}
+          <circle cx="64.6" cy="55.4" r="0.95" fill="#171717" />
+          <path d="M68.5 58.2 L69.8 58.8" stroke="#78350F" strokeWidth="1" strokeLinecap="round" />
+
+          {/* Suit-colored saddle blanket (gualdrapa) */}
+          <path
+            d="M38 72 L55 71 L56.5 82.5 Q47 85.5 37 82.5 Z"
             fill={c.primary}
             stroke="#171717"
-            strokeWidth="1.3"
+            strokeWidth="1.15"
             strokeLinejoin="round"
           />
           <path
-            d="M37 83 Q50 77 62 83"
-            stroke="#FEF3C7"
-            strokeWidth="1.4"
+            d="M38.5 80 Q47 82.5 55 80"
+            stroke="#FDE68A"
+            strokeWidth="1.1"
             fill="none"
-            strokeOpacity="0.7"
           />
-          <CardPip suit={suit} cx={48} cy={73} size={16} />
+
+          {/* Rider plumed hat */}
+          <path
+            d="M42.5 44 Q48 36 54 43 L52 46 H44 Z"
+            fill={c.secondary}
+            stroke="#171717"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M43 40 Q38 35 34.5 37.5"
+            stroke="#F59E0B"
+            strokeWidth="1.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+
+          {/* Rider head */}
+          <circle cx="48" cy="46" r="4.6" fill="#FDE68A" stroke="#78350F" strokeWidth="1.1" />
+
+          {/* Rider tunic */}
+          <path
+            d="M43 69 L44 52.5 Q48 50.5 52 52.5 L53 69 Z"
+            fill={c.primary}
+            stroke="#171717"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <line x1="48" y1="52" x2="48" y2="69" stroke="#FEF3C7" strokeWidth="1.1" />
+
+          {/* Rider leg & boot in stirrup */}
+          <path
+            d="M45 69 L47.5 79.5 L44.5 82.5 L47.5 83.2 L51 79.5 L49.5 69 Z"
+            fill={c.secondary}
+            stroke="#171717"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+
+          {/* Rein & rider arm */}
+          <path
+            d="M68 59.5 Q60 63.5 55.5 62.5"
+            stroke="#78350F"
+            strokeWidth="1"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M50.5 55.5 L56 61.5 L52 63.5"
+            fill={c.lightBg}
+            stroke="#171717"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </g>
       ) : (
         <g>

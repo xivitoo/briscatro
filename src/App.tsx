@@ -5,6 +5,7 @@ import {
   Award,
   Check,
   Coins,
+  Flame,
   Monitor,
   Music,
   RotateCcw,
@@ -95,6 +96,7 @@ interface GoldParticle {
   ty: string;
   rot: string;
   size: number;
+  color: string;
 }
 
 export default function App() {
@@ -140,6 +142,11 @@ export default function App() {
   const [popMap, setPopMap] = useState<Record<string, string>>({});
   const [shakeMode, setShakeMode] = useState<'none' | 'sm' | 'lg'>('none');
   const [particles, setParticles] = useState<GoldParticle[]>([]);
+  const [scoreBurst, setScoreBurst] = useState<{
+    id: number;
+    points: number;
+    label: string;
+  } | null>(null);
   const [tableBanner, setTableBanner] = useState<string | null>(null);
 
   // Targeting state for Conjuros in hand
@@ -222,16 +229,26 @@ export default function App() {
 
   const canShowInstallBtn = !isInstalled && (isInstallable || isIOS);
 
-  const spawnGoldParticles = () => {
-    const list: GoldParticle[] = Array.from({ length: 24 }, (_, idx) => {
-      const angle = (Math.PI * 2 * idx) / 24 + (Math.random() - 0.5) * 0.25;
-      const dist = 70 + Math.random() * 140;
+  const spawnGoldParticles = (tier: 'sm' | 'md' | 'lg' = 'lg') => {
+    const palette =
+      tier === 'lg'
+        ? ['#fbbf24', '#f59e0b', '#fb7185', '#34d399', '#38bdf8', '#c084fc']
+        : tier === 'md'
+          ? ['#fbbf24', '#f59e0b', '#34d399', '#38bdf8']
+          : ['#fbbf24', '#f59e0b', '#fde68a'];
+    const count = tier === 'lg' ? 32 : tier === 'md' ? 20 : 12;
+    const baseDist = tier === 'lg' ? 85 : tier === 'md' ? 60 : 40;
+    const spanDist = tier === 'lg' ? 155 : tier === 'md' ? 115 : 85;
+    const list: GoldParticle[] = Array.from({ length: count }, (_, idx) => {
+      const angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.28;
+      const dist = baseDist + Math.random() * spanDist;
       return {
         id: Date.now() + idx,
         tx: `${Math.round(Math.cos(angle) * dist)}px`,
         ty: `${Math.round(Math.sin(angle) * dist - 30)}px`,
-        rot: `${Math.round((Math.random() - 0.5) * 360)}deg`,
-        size: 6 + Math.round(Math.random() * 6),
+        rot: `${Math.round((Math.random() - 0.5) * 380)}deg`,
+        size: 6 + Math.round(Math.random() * (tier === 'lg' ? 7 : 5)),
+        color: palette[idx % palette.length],
       };
     });
     setParticles(list);
@@ -285,6 +302,7 @@ export default function App() {
     setLiveChips(0);
     setLiveMult(1);
     setLiveBazaLabel(null);
+    setScoreBurst(null);
     setTableBanner(null);
     setTargetingConsUid(null);
     setSelectedHandIds([]);
@@ -474,6 +492,7 @@ export default function App() {
           );
 
           const winner: 'player' | 'rival' = playerWon ? 'player' : 'rival';
+          const nextWinStreak = playerWon ? (r.winStreak || 0) + 1 : 0;
 
           let cleanedRound: RoundState = {
             ...r,
@@ -484,6 +503,7 @@ export default function App() {
             turnOwner: winner,
             bazasPlayed: r.bazasPlayed + 1,
             bazasWon: newBazasWon,
+            winStreak: nextWinStreak,
             doblonesEarnedInRound: r.doblonesEarnedInRound + resolution.doblonesEarned,
             blindClearedNotified: r.blindClearedNotified || newScore >= r.targetScore,
             lastBazaMessage: playerWon
@@ -571,12 +591,30 @@ export default function App() {
           } else if (step.sourceType === 'total') {
             const isHuge = resolution.finalPoints >= 5000;
             soundEngine.playMultImpact(isHuge);
+            if ((snapshotRound.winStreak || 0) + 1 >= 3) {
+              soundEngine.playStreakFire();
+            }
             if (resolution.doblonesEarned > 0) {
               soundEngine.playCoinClink(resolution.doblonesEarned);
             }
+            if (resolution.finalPoints > 0) {
+              setScoreBurst({
+                id: Date.now(),
+                points: resolution.finalPoints,
+                label: resolution.bazaLabel,
+              });
+              const burstTid = window.setTimeout(() => setScoreBurst(null), 1400);
+              activeTimersRef.current.push(burstTid);
+            }
             if (isHuge) {
               setShakeMode('lg');
-              spawnGoldParticles();
+              spawnGoldParticles('lg');
+            } else if (resolution.finalPoints >= 2000) {
+              setShakeMode('sm');
+              spawnGoldParticles('md');
+            } else if (resolution.finalPoints >= 500) {
+              setShakeMode('sm');
+              spawnGoldParticles('sm');
             } else if (resolution.finalPoints >= 400) {
               setShakeMode('sm');
             }
@@ -745,7 +783,11 @@ export default function App() {
     soundEngine.playCantoFanfare(isCuarenta);
     const newScore = r.currentScore + scaledPoints;
 
-    let nextJokers = run.jokers;
+    let nextJokers = run.jokers.map((j, idx) =>
+      j.id === 'el_cantaor' && !isJokerDebilitated(idx, r.bossId)
+        ? { ...j, bonusMult: j.bonusMult + (isCuarenta ? 10 : 5) }
+        : j,
+    );
     if (
       !r.blindClearedNotified &&
       newScore >= r.targetScore &&
@@ -799,7 +841,11 @@ export default function App() {
     if (def.targetCount === 0) {
       const res = applyConsumable(run, uid, []);
       if (res.ok) {
-        soundEngine.playCantoFanfare(false);
+        if (def.category === 'pacto') {
+          soundEngine.playPactTrigger();
+        } else {
+          soundEngine.playCantoFanfare(false);
+        }
         setTableBanner(res.message);
         setShopStatus(res.message);
         setRun(res.updatedRun);
@@ -822,9 +868,15 @@ export default function App() {
 
   const handleConfirmTargetedConsumable = () => {
     if (!run || !targetingConsUid) return;
+    const cons = run.consumables.find((c) => c.uid === targetingConsUid);
+    const isPact = cons ? CONSUMABLE_CATALOG[cons.id].category === 'pacto' : false;
     const res = applyConsumable(run, targetingConsUid, selectedHandIds);
     if (res.ok) {
-      soundEngine.playCantoFanfare(false);
+      if (isPact) {
+        soundEngine.playPactTrigger();
+      } else {
+        soundEngine.playCantoFanfare(false);
+      }
       setTableBanner(res.message);
       setRun(res.updatedRun);
       setTargetingConsUid(null);
@@ -909,13 +961,26 @@ export default function App() {
         nextRun.shop.rerollCost = Math.max(1, nextRun.shop.rerollCost - 2);
       }
     }
+    if (vId === 'licencia_leyenda' && nextRun.shop) {
+      nextRun.shop = {
+        ...nextRun.shop,
+        items: nextRun.shop.items.map((it) =>
+          it.sold || it.cost === 0
+            ? it
+            : { ...it, cost: Math.max(1, Math.floor(it.cost * 0.8)) },
+        ),
+        packs: nextRun.shop.packs.map((pk) =>
+          pk.opened ? pk : { ...pk, cost: Math.max(1, Math.floor(pk.cost * 0.8)) },
+        ),
+      };
+    }
     setShopStatus(`Vale canjeado: ${vDef.name}`);
     setRun(nextRun);
   };
 
   const handleOpenPack = (pack: ShopPack) => {
     if (!run || !run.shop || pack.opened || !canSpendDoblones(run, pack.cost)) return;
-    soundEngine.playCardDeal(1);
+    soundEngine.playPackOpen();
     const choices = generatePackChoices(pack.type, run);
     setRun({
       ...run,
@@ -1068,7 +1133,7 @@ export default function App() {
           <div className="pointer-events-none fixed inset-0 z-40 crt-overlay opacity-75" />
         )}
 
-        {/* Golden Particles for >= 5000 pts bazas */}
+        {/* Particles for high-scoring bazas */}
         {particles.length > 0 && (
           <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
             {particles.map((pt) => (
@@ -1081,9 +1146,10 @@ export default function App() {
                     '--rot': pt.rot,
                     width: `${pt.size}px`,
                     height: `${pt.size}px`,
+                    backgroundColor: pt.color,
                   } as React.CSSProperties
                 }
-                className="absolute rounded-sm bg-amber-400 shadow-md animate-gold-particle"
+                className="absolute rounded-sm shadow-md animate-gold-particle"
               />
             ))}
           </div>
@@ -1488,6 +1554,13 @@ export default function App() {
                   ) : (
                     <span className="font-semibold text-neutral-500">· Sin Triunfo</span>
                   )}
+
+                  {(round.winStreak || 0) >= 2 && (
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 border border-orange-500/40 px-2.5 py-0.5 text-xs font-extrabold text-orange-700 dark:text-orange-300 animate-stat-pop">
+                      <Flame className="w-3.5 h-3.5 text-orange-500" />
+                      Racha x{round.winStreak}
+                    </span>
+                  )}
                 </div>
 
                 {round.currentScore >= round.targetScore && (
@@ -1520,17 +1593,30 @@ export default function App() {
                   </div>
 
                   {/* Trick Battle Zone */}
-                  <div className="w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/85 dark:bg-neutral-900/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-around gap-3 sm:gap-5 min-h-[195px]">
+                  <div className="relative w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/85 dark:bg-neutral-900/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-around gap-3 sm:gap-5 min-h-[195px]">
+                    {scoreBurst && (
+                      <div
+                        key={scoreBurst.id}
+                        className="pointer-events-none absolute left-1/2 top-4 z-30 flex flex-col items-center animate-score-burst"
+                      >
+                        <span className="rounded-xl bg-neutral-900 dark:bg-white px-3.5 py-1.5 font-mono-tabular text-lg sm:text-xl font-black text-amber-400 dark:text-amber-600 shadow-2xl border border-amber-400/50 whitespace-nowrap">
+                          +{scoreBurst.points.toLocaleString('es-ES')}
+                        </span>
+                      </div>
+                    )}
+
                     <div className="flex flex-col items-center gap-2">
                       <span className="text-xs sm:text-sm font-bold text-neutral-600 dark:text-neutral-300">
                         Rival {round.currentLeader === 'rival' ? '(Sale)' : ''}
                       </span>
                       {round.tableRivalCard ? (
                         <PlayingCard
+                          key={`rival-${round.tableRivalCard.id}`}
                           card={round.tableRivalCard}
                           faceDown={round.bossId === 'el_farolero' && !revealRivalCard}
                           highlighted={highlightedId === round.tableRivalCard.id}
                           popText={popMap[round.tableRivalCard.id] || null}
+                          animType="rival-slam"
                           isTrump={isCardTrump(
                             round.tableRivalCard,
                             round.trumpSuit,
@@ -1562,9 +1648,11 @@ export default function App() {
                       </span>
                       {round.tablePlayerCard ? (
                         <PlayingCard
+                          key={`player-${round.tablePlayerCard.id}`}
                           card={round.tablePlayerCard}
                           highlighted={highlightedId === round.tablePlayerCard.id}
                           popText={popMap[round.tablePlayerCard.id] || null}
+                          animType="slam"
                           isTrump={isCardTrump(
                             round.tablePlayerCard,
                             round.trumpSuit,
@@ -1713,7 +1801,7 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
-                  {round.playerHand.map((card) => {
+                  {round.playerHand.map((card, idx) => {
                     const isLegal = targetingConsUid ? true : legalIds.has(card.id);
                     const isTurn =
                       Boolean(targetingConsUid) ||
@@ -1723,6 +1811,8 @@ export default function App() {
                         key={card.id}
                         card={card}
                         size="lg"
+                        animType="deal"
+                        animDelayMs={idx * 55}
                         selected={selectedHandIds.includes(card.id)}
                         disabled={!isLegal || !isTurn}
                         disabledReason={!isLegal ? reasons[card.id] : undefined}

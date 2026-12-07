@@ -32,7 +32,14 @@ interface DeckSelectScreenProps {
   onStartNewRun: (deckId: StarterDeckId) => void;
 }
 
-const DECK_ORDER: StarterDeckId[] = ['clasica', 'oros', 'sin_muestra', 'cristal'];
+const DECK_ORDER: StarterDeckId[] = [
+  'clasica',
+  'oros',
+  'caos',
+  'sin_muestra',
+  'arrastre_eterno',
+  'cristal',
+];
 
 export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({
   records,
@@ -183,19 +190,19 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({
                   Barajas
                 </div>
                 <div className="font-mono-tabular text-xl font-extrabold">
-                  {records.unlockedDecks.length}/4
+                  {records.unlockedDecks.length}/6
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4 Starter Decks */}
+        {/* 6 Starter Decks */}
         <div className="space-y-4">
           <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-white">
             Selecciona tu Baraja Inicial
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
             {DECK_ORDER.map((deckId) => {
               const deck = STARTER_DECKS[deckId];
               const unlocked = records.unlockedDecks.includes(deckId);

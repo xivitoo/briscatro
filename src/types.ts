@@ -43,7 +43,15 @@ export type JokerId =
   | 'doble_triunfo'
   | 'croupier_corrupto'
   | 'coleccionista'
-  | 'leyenda_meson';
+  | 'leyenda_meson'
+  | 'el_mesonero'
+  | 'el_imitador'
+  | 'rey_loco'
+  | 'todo_al_rojo'
+  | 'furia_tablero'
+  | 'el_cantaor'
+  | 'caos_mazo'
+  | 'mano_fantasma';
 
 export interface JokerDefinition {
   id: JokerId;
@@ -65,7 +73,7 @@ export interface JokerInstance {
 export type ConsumableCategory = 'conjuro' | 'regla' | 'pacto';
 
 export type ConsumableId =
-  // 8 Conjuros
+  // 10 Conjuros
   | 'el_alquimista'
   | 'toque_midas'
   | 'espejo_roto'
@@ -74,16 +82,20 @@ export type ConsumableId =
   | 'el_gemelo'
   | 'ascenso'
   | 'sello_real'
+  | 'ritual_relampago'
+  | 'metamorfosis'
   // 5 Reglas de Taberna
   | 'regla_blanca'
   | 'regla_figuras'
   | 'regla_brisca'
   | 'regla_fallo'
   | 'regla_arrastre'
-  // 3 Pactos de Medianoche
+  // 5 Pactos de Medianoche
   | 'pacto_sangre'
   | 'pacto_ambicion'
-  | 'pacto_clonacion';
+  | 'pacto_clonacion'
+  | 'pacto_caos'
+  | 'pacto_leyenda';
 
 export interface ConsumableDefinition {
   id: ConsumableId;
@@ -105,7 +117,8 @@ export type VoucherId =
   | 'hueco_parroquiano'
   | 'mano_ancha'
   | 'bolsillo_extra'
-  | 'reroll_barato';
+  | 'reroll_barato'
+  | 'licencia_leyenda';
 
 export interface VoucherDefinition {
   id: VoucherId;
@@ -118,7 +131,9 @@ export type StarterDeckId =
   | 'clasica'
   | 'oros'
   | 'sin_muestra'
-  | 'cristal';
+  | 'cristal'
+  | 'caos'
+  | 'arrastre_eterno';
 
 export interface StarterDeckDefinition {
   id: StarterDeckId;
@@ -135,7 +150,9 @@ export type BossId =
   | 'el_avaro'
   | 'arrastre_total'
   | 'la_muralla'
-  | 'el_inquisidor';
+  | 'el_inquisidor'
+  | 'el_espejo'
+  | 'el_recaudador';
 
 export interface BossDefinition {
   id: BossId;
@@ -243,6 +260,7 @@ export interface RoundState {
   cantosUsedSuits: Suit[];
   bazasPlayed: number;
   bazasWon: number;
+  winStreak?: number;
   doblonesEarnedInRound: number;
   blindClearedNotified: boolean;
   croupierTriggeredThisRound: boolean;

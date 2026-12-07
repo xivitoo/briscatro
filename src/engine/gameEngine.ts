@@ -93,10 +93,20 @@ export function createStandardSpanishDeck(): PlayingCardData[] {
 }
 
 export function createNewRun(deckId: StarterDeckId): RunState {
-  const deck = createStandardSpanishDeck();
+  let deck = createStandardSpanishDeck();
   let doblones = 4;
   let maxJokers = 5;
+  let maxConsumables = 2;
   let handSize = 3;
+  const jokers: JokerInstance[] = [];
+  const consumables: ConsumableInstance[] = [];
+  const bazaLevels: Record<BazaTypeId, number> = {
+    blanca: 1,
+    figuras: 1,
+    brisca: 1,
+    fallo: 1,
+    arrastre: 1,
+  };
 
   if (deckId === 'oros') {
     doblones = 12;
@@ -108,6 +118,39 @@ export function createNewRun(deckId: StarterDeckId): RunState {
     for (const idx of indices) {
       deck[idx] = { ...deck[idx], material: 'cristal' };
     }
+  } else if (deckId === 'caos') {
+    doblones = 6;
+    const mats: CardMaterial[] = ['oro', 'cristal', 'acero', 'nacarada'];
+    const indices = shuffleArray(deck.map((_, idx) => idx)).slice(0, 6);
+    for (const idx of indices) {
+      deck[idx] = {
+        ...deck[idx],
+        suit: pickRandom(SUITS),
+        material: pickRandom(mats),
+        seal: Math.random() < 0.35 ? pickRandom(['rojo', 'dorado']) : 'none',
+      };
+    }
+    const starterJokerId = pickRandom(ALL_JOKER_IDS);
+    jokers.push({
+      uid: makeUid('joker'),
+      id: starterJokerId,
+      bonusMult: 0,
+      xMultBonus: 0,
+      sellValue: Math.max(1, Math.floor(JOKER_CATALOG[starterJokerId].cost / 2)),
+    });
+    for (let i = 0; i < 2; i++) {
+      const cid = pickRandom(CONJURO_IDS);
+      consumables.push({
+        uid: makeUid('cons'),
+        id: cid,
+        sellValue: Math.max(1, Math.floor(CONSUMABLE_CATALOG[cid].cost / 2)),
+      });
+    }
+  } else if (deckId === 'arrastre_eterno') {
+    deck = deck.filter((c) => c.rank !== 2 && c.rank !== 4);
+    bazaLevels.arrastre = 3;
+    maxConsumables = 3;
+    doblones = 6;
   }
 
   const bossByAnte = shuffleArray(ALL_BOSS_IDS);
@@ -123,20 +166,14 @@ export function createNewRun(deckId: StarterDeckId): RunState {
     smallSkipTag,
     doblones,
     playerDeck: deck,
-    jokers: [],
+    jokers,
     maxJokers,
-    consumables: [],
-    maxConsumables: 2,
+    consumables,
+    maxConsumables,
     handSize,
     rerollDiscount: 0,
     vouchersOwned: [],
-    bazaLevels: {
-      blanca: 1,
-      figuras: 1,
-      brisca: 1,
-      fallo: 1,
-      arrastre: 1,
-    },
+    bazaLevels,
     activeTags: [],
     round: null,
     shop: null,
@@ -156,16 +193,44 @@ export function isJokerDebilitated(jokerIndex: number, bossId: BossId | null): b
   return bossId === 'el_inquisidor' && jokerIndex === 0;
 }
 
+export function getEffectiveJokerIdAt(
+  jokers: JokerInstance[],
+  index: number,
+): JokerId | null {
+  const j = jokers[index];
+  if (!j) return null;
+  if (j.id !== 'el_imitador') return j.id;
+  const right = jokers[index + 1];
+  if (!right || right.id === 'el_imitador') return null;
+  return right.id;
+}
+
+export function countActiveJoker(
+  jokers: JokerInstance[],
+  id: JokerId,
+  bossId: BossId | null,
+): number {
+  let count = 0;
+  for (let idx = 0; idx < jokers.length; idx++) {
+    if (isJokerDebilitated(idx, bossId)) continue;
+    const eff = getEffectiveJokerIdAt(jokers, idx);
+    if (eff === id) count += 1;
+  }
+  return count;
+}
+
 export function hasActiveJoker(
   jokers: JokerInstance[],
   id: JokerId,
   bossId: BossId | null,
 ): boolean {
-  return jokers.some((j, idx) => j.id === id && !isJokerDebilitated(idx, bossId));
+  return countActiveJoker(jokers, id, bossId) > 0;
 }
 
 export function isCardDebilitated(card: PlayingCardData, bossId: BossId | null): boolean {
-  return bossId === 'ciego_oros' && card.suit === 'oros';
+  if (bossId === 'ciego_oros' && card.suit === 'oros') return true;
+  if (bossId === 'el_espejo' && card.rank >= 2 && card.rank <= 7) return true;
+  return false;
 }
 
 export function isCardTrump(
@@ -240,6 +305,7 @@ export function startRound(run: RunState, blindIndex: 0 | 1 | 2): RunState {
     cantosUsedSuits: [],
     bazasPlayed: 0,
     bazasWon: 0,
+    winStreak: 0,
     doblonesEarnedInRound: 0,
     blindClearedNotified: false,
     croupierTriggeredThisRound: false,
@@ -448,7 +514,9 @@ export function getCantoScaledPoints(
 ): number {
   const anteScale = 1 + (run.ante - 1) * 0.75;
   const briscaLvlBonus = (run.bazaLevels.brisca - 1) * 0.35;
-  return Math.round(basePoints * (anteScale + briscaLvlBonus));
+  const cantaorCount = countActiveJoker(run.jokers, 'el_cantaor', run.round?.bossId ?? null);
+  const cantaorMult = cantaorCount > 0 ? Math.pow(2, cantaorCount) : 1;
+  return Math.round(basePoints * (anteScale + briscaLvlBonus) * cantaorMult);
 }
 
 export function determineBazaType(
@@ -536,10 +604,23 @@ export function evaluateBazaScore(
     doblonesEarned += 2;
   }
 
+  // Boss: El Recaudador (-1 Doblón when playing any Material or Seal)
+  if (
+    round.bossId === 'el_recaudador' &&
+    (playerCard.material !== 'none' || playerCard.seal !== 'none') &&
+    run.doblones + doblonesEarned > 0
+  ) {
+    doblonesEarned -= 1;
+  }
+
   if (!playerWon) {
     if (round.bossId === 'el_avaro') {
       doblonesEarned -= 2;
     }
+    // Reset El Mesonero streak on loss
+    updatedJokers = updatedJokers.map((j) =>
+      j.id === 'el_mesonero' ? { ...j, bonusMult: 0 } : j,
+    );
     return {
       playerWon: false,
       bazaType: 'blanca',
@@ -580,34 +661,35 @@ export function evaluateBazaScore(
     highlightColor: 'blue',
   });
 
-  // Remaining hand cards (for Rey de la Mesa, Las Cuarenta, Acero, As en la Manga)
+  // Remaining hand cards (for Rey de la Mesa, Las Cuarenta, Acero, As en la Manga, Mano Fantasma)
   const remainingHand = round.playerHand.filter((c) => c.id !== playerCard.id);
   const mazoRemaining = getCardsRemainingInMazo(round);
 
-  // Check active jokers
-  const leyendaCount = hasActiveJoker(updatedJokers, 'leyenda_meson', round.bossId)
-    ? updatedJokers.length
-    : 0;
-  const isMatagigantes =
-    hasActiveJoker(updatedJokers, 'matagigantes', round.bossId) &&
+  // Check active jokers (respecting El Imitador)
+  const leyendaCopies = countActiveJoker(updatedJokers, 'leyenda_meson', round.bossId);
+  const leyendaCount = leyendaCopies * updatedJokers.length;
+  const matagigantesCopies =
     playerCard.rank === 2 &&
     rivalCard !== null &&
-    (rivalCard.rank === 1 || rivalCard.rank === 3);
+    (rivalCard.rank === 1 || rivalCard.rank === 3)
+      ? countActiveJoker(updatedJokers, 'matagigantes', round.bossId)
+      : 0;
 
   const playerRetriggers =
     1 +
     (playerCard.seal === 'rojo' && !isCardDebilitated(playerCard, round.bossId) ? 1 : 0) +
-    (isMatagigantes ? 3 : 0) +
+    matagigantesCopies * 3 +
     leyendaCount;
 
   const rivalRetriggers =
     (rivalCard ? 1 : 0) +
-    (isMatagigantes && rivalCard ? 3 : 0) +
+    (rivalCard ? matagigantesCopies * 3 : 0) +
     (rivalCard ? leyendaCount : 0);
 
-  const hasEspadachin = hasActiveJoker(updatedJokers, 'el_espadachin', round.bossId);
-  const hasCopasLlenas = hasActiveJoker(updatedJokers, 'copas_llenas', round.bossId);
-  const hasBastosPesados = hasActiveJoker(updatedJokers, 'bastos_pesados', round.bossId);
+  const espadachinCopies = countActiveJoker(updatedJokers, 'el_espadachin', round.bossId);
+  const copasLlenasCopies = countActiveJoker(updatedJokers, 'copas_llenas', round.bossId);
+  const bastosPesadosCopies = countActiveJoker(updatedJokers, 'bastos_pesados', round.bossId);
+  const todoAlRojoCopies = countActiveJoker(updatedJokers, 'todo_al_rojo', round.bossId);
 
   const scoreSingleCard = (
     card: PlayingCardData,
@@ -630,16 +712,17 @@ export function evaluateBazaScore(
         continue;
       }
 
-      // Copas Llenas: permanent +8 Fichas on scored Copas card
-      if (hasCopasLlenas && card.suit === 'copas' && isPlayersOwnCard) {
+      // Copas Llenas: permanent +8 Fichas per copy on scored Copas card
+      if (copasLlenasCopies > 0 && card.suit === 'copas' && isPlayersOwnCard) {
+        const addPerm = 8 * copasLlenasCopies;
         const deckIdx = updatedDeck.findIndex((d) => d.id === card.id);
         if (deckIdx !== -1) {
           updatedDeck[deckIdx] = {
             ...updatedDeck[deckIdx],
-            bonusChips: updatedDeck[deckIdx].bonusChips + 8,
+            bonusChips: updatedDeck[deckIdx].bonusChips + addPerm,
           };
         }
-        card.bonusChips += 8;
+        card.bonusChips += addPerm;
       }
 
       const cardChips = RANK_BASE_CHIPS[card.rank] + (isPlayersOwnCard ? card.bonusChips : 0);
@@ -663,16 +746,30 @@ export function evaluateBazaScore(
         }
       }
 
-      if (hasEspadachin && card.suit === 'espadas') {
-        mult += 8;
-        stepDeltaMult += 8;
+      if (espadachinCopies > 0 && card.suit === 'espadas') {
+        const addM = 8 * espadachinCopies;
+        mult += addM;
+        stepDeltaMult += addM;
       }
-      if (hasBastosPesados && card.suit === 'bastos') {
-        chips += 45;
-        stepDeltaChips += 45;
+      if (bastosPesadosCopies > 0 && card.suit === 'bastos') {
+        const addC = 45 * bastosPesadosCopies;
+        chips += addC;
+        stepDeltaChips += addC;
         const oldMult = mult;
-        mult = Math.max(1, mult - 1);
+        mult = Math.max(1, mult - bastosPesadosCopies);
         stepDeltaMult += mult - oldMult;
+      }
+      if (todoAlRojoCopies > 0) {
+        if (card.suit === 'oros' || card.suit === 'copas') {
+          const addM = 10 * todoAlRojoCopies;
+          mult += addM;
+          stepDeltaMult += addM;
+        } else {
+          const lossC = 15 * todoAlRojoCopies;
+          const oldChips = chips;
+          chips = Math.max(1, chips - lossC);
+          stepDeltaChips += chips - oldChips;
+        }
       }
 
       const repTag = rep > 0 ? ` (Reactivación ${rep})` : '';
@@ -697,6 +794,8 @@ export function evaluateBazaScore(
     scoreSingleCard(rivalCard, false, rivalRetriggers);
   }
 
+  let cardsDestroyedCount = 0;
+
   // Cristal breakage check (1/4 chance after scoring)
   if (
     playerCard.material === 'cristal' &&
@@ -704,6 +803,7 @@ export function evaluateBazaScore(
     Math.random() < 0.25
   ) {
     brokenCardIds.push(playerCard.id);
+    cardsDestroyedCount += 1;
     updatedDeck = updatedDeck.filter((c) => c.id !== playerCard.id);
     steps.push({
       id: makeUid('step'),
@@ -717,20 +817,61 @@ export function evaluateBazaScore(
     });
   }
 
-  // Acero cards held in hand (x1.5 Mult each)
+  // Acero cards held in hand + Mano Fantasma activating all Materials & Seals in hand
+  const manoFantasmaCopies = countActiveJoker(updatedJokers, 'mano_fantasma', round.bossId);
   for (const handCard of remainingHand) {
-    if (handCard.material === 'acero' && !isCardDebilitated(handCard, round.bossId)) {
-      xMultProduct *= 1.5;
-      steps.push({
-        id: makeUid('step'),
-        sourceType: 'hand_card',
-        sourceId: handCard.id,
-        label: `Acero en mano (${RANK_NAMES[handCard.rank]} de ${SUIT_NAMES[handCard.suit]})`,
-        multX: 1.5,
-        chipsAfter: chips,
-        multAfter: Number((mult * xMultProduct).toFixed(2)),
-        highlightColor: 'amber',
-      });
+    if (isCardDebilitated(handCard, round.bossId)) continue;
+    if (handCard.material === 'acero') {
+      const reps = 1 + manoFantasmaCopies;
+      for (let r = 0; r < reps; r++) {
+        xMultProduct *= 1.5;
+        steps.push({
+          id: makeUid('step'),
+          sourceType: 'hand_card',
+          sourceId: handCard.id,
+          label: `${r > 0 ? 'Mano Fantasma · ' : ''}Acero en mano (${RANK_NAMES[handCard.rank]})`,
+          multX: 1.5,
+          chipsAfter: chips,
+          multAfter: Number((mult * xMultProduct).toFixed(2)),
+          highlightColor: 'amber',
+        });
+      }
+    }
+    if (manoFantasmaCopies > 0 && (handCard.material !== 'none' || handCard.seal !== 'none')) {
+      const handReps = (handCard.seal === 'rojo' ? 2 : 1) * manoFantasmaCopies;
+      for (let r = 0; r < handReps; r++) {
+        let dMult = 0;
+        let mX = 1;
+        let dDob = 0;
+        if (handCard.material === 'oro') {
+          doblonesEarned += 3;
+          dDob += 3;
+        } else if (handCard.material === 'nacarada') {
+          mult += 12;
+          dMult += 12;
+        } else if (handCard.material === 'cristal') {
+          xMultProduct *= 2;
+          mX *= 2;
+        }
+        if (handCard.seal === 'dorado') {
+          doblonesEarned += 2;
+          dDob += 2;
+        }
+        if (dMult > 0 || mX > 1 || dDob > 0) {
+          steps.push({
+            id: makeUid('step'),
+            sourceType: 'hand_card',
+            sourceId: handCard.id,
+            label: `Mano Fantasma (${RANK_NAMES[handCard.rank]} de ${SUIT_NAMES[handCard.suit]})`,
+            deltaMult: dMult > 0 ? dMult : undefined,
+            multX: mX > 1 ? mX : undefined,
+            deltaDoblones: dDob > 0 ? dDob : undefined,
+            chipsAfter: chips,
+            multAfter: Number((mult * xMultProduct).toFixed(2)),
+            highlightColor: 'purple',
+          });
+        }
+      }
     }
   }
 
@@ -748,7 +889,7 @@ export function evaluateBazaScore(
     });
   }
 
-  // Evaluate Parroquianos left-to-right
+  // Evaluate Parroquianos left-to-right (supporting El Imitador!)
   const cardsInBaza = rivalCard ? [playerCard, rivalCard] : [playerCard];
   const upgradedCountInDeck = updatedDeck.filter(
     (c) => c.material !== 'none' || c.seal !== 'none',
@@ -769,14 +910,22 @@ export function evaluateBazaScore(
       return joker;
     }
 
-    switch (joker.id) {
+    const isImitator = joker.id === 'el_imitador';
+    const copiedJoker = isImitator ? updatedJokers[idx + 1] : undefined;
+    const activeId = getEffectiveJokerIdAt(updatedJokers, idx);
+    if (!activeId) return joker;
+
+    const labelPrefix = isImitator ? `El Imitador (${JOKER_CATALOG[activeId].name})` : def.name;
+    const stateRef = isImitator && copiedJoker ? copiedJoker : joker;
+
+    switch (activeId) {
       case 'el_abuelo': {
         mult += 5;
         steps.push({
           id: makeUid('step'),
           sourceType: 'joker',
           sourceId: joker.uid,
-          label: def.name,
+          label: labelPrefix,
           deltaMult: 5,
           chipsAfter: chips,
           multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -785,14 +934,14 @@ export function evaluateBazaScore(
         break;
       }
       case 'siete_muestra': {
-        if (joker.bonusMult > 0) {
-          mult += joker.bonusMult;
+        if (stateRef.bonusMult > 0) {
+          mult += stateRef.bonusMult;
           steps.push({
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
-            deltaMult: joker.bonusMult,
+            label: labelPrefix,
+            deltaMult: stateRef.bonusMult,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
             highlightColor: 'red',
@@ -818,7 +967,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             multX: 3,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -839,7 +988,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             deltaChips: addC,
             deltaDoblones: orosCount,
             chipsAfter: chips,
@@ -857,6 +1006,7 @@ export function evaluateBazaScore(
         }
         if (destroyed && !brokenCardIds.includes(playerCard.id)) {
           destroyedPlayedCard = true;
+          cardsDestroyedCount += 1;
           updatedDeck = updatedDeck.filter((c) => c.id !== playerCard.id);
         }
         if (wonMult || destroyed) {
@@ -864,7 +1014,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: `${def.name}${destroyed ? ' (¡Carta destruida!)' : ''}`,
+            label: `${labelPrefix}${destroyed ? ' (¡Carta destruida!)' : ''}`,
             multX: wonMult ? 3 : undefined,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -880,7 +1030,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             deltaMult: 18,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -900,7 +1050,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             deltaChips: addC,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -916,7 +1066,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             multX: 1.5,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -926,17 +1076,19 @@ export function evaluateBazaScore(
         break;
       }
       case 'puro_arrastre': {
-        const updated = arrastre
-          ? { ...joker, xMultBonus: Number((joker.xMultBonus + 0.25).toFixed(2)) }
-          : joker;
-        const totalX = Number((1 + updated.xMultBonus).toFixed(2));
+        const updated =
+          !isImitator && arrastre
+            ? { ...joker, xMultBonus: Number((joker.xMultBonus + 0.25).toFixed(2)) }
+            : joker;
+        const refX = isImitator ? stateRef.xMultBonus + (arrastre ? 0.25 : 0) : updated.xMultBonus;
+        const totalX = Number((1 + refX).toFixed(2));
         if (totalX > 1) {
           xMultProduct *= totalX;
           steps.push({
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: `${def.name}${arrastre ? ' (+0.25x)' : ''}`,
+            label: `${labelPrefix}${arrastre ? ' (+0.25x)' : ''}`,
             multX: totalX,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -956,7 +1108,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: `${def.name} (${kings} Rey${kings > 1 ? 'es' : ''})`,
+            label: `${labelPrefix} (${kings} Rey${kings > 1 ? 'es' : ''})`,
             multX: multFactor,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -972,7 +1124,7 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
+            label: labelPrefix,
             multX: 4,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
@@ -982,14 +1134,14 @@ export function evaluateBazaScore(
         break;
       }
       case 'croupier_corrupto': {
-        if (joker.bonusMult > 0) {
-          mult += joker.bonusMult;
+        if (stateRef.bonusMult > 0) {
+          mult += stateRef.bonusMult;
           steps.push({
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: def.name,
-            deltaMult: joker.bonusMult,
+            label: labelPrefix,
+            deltaMult: stateRef.bonusMult,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
             highlightColor: 'red',
@@ -1005,11 +1157,104 @@ export function evaluateBazaScore(
             id: makeUid('step'),
             sourceType: 'joker',
             sourceId: joker.uid,
-            label: `${def.name} (${upgradedCountInDeck} mej.)`,
+            label: `${labelPrefix} (${upgradedCountInDeck} mej.)`,
             deltaMult: addM,
             chipsAfter: chips,
             multAfter: Number((mult * xMultProduct).toFixed(2)),
             highlightColor: 'red',
+          });
+        }
+        break;
+      }
+      case 'el_mesonero': {
+        const nextBonus = (isImitator ? stateRef.bonusMult : joker.bonusMult) + 4;
+        mult += nextBonus;
+        steps.push({
+          id: makeUid('step'),
+          sourceType: 'joker',
+          sourceId: joker.uid,
+          label: `${labelPrefix} (Racha)`,
+          deltaMult: nextBonus,
+          chipsAfter: chips,
+          multAfter: Number((mult * xMultProduct).toFixed(2)),
+          highlightColor: 'amber',
+        });
+        return isImitator ? joker : { ...joker, bonusMult: nextBonus };
+      }
+      case 'rey_loco': {
+        if ((playerCard.rank === 12 || playerCard.rank === 11) && !isCardDebilitated(playerCard, round.bossId)) {
+          chips += 25;
+          xMultProduct *= 1.5;
+          steps.push({
+            id: makeUid('step'),
+            sourceType: 'joker',
+            sourceId: joker.uid,
+            label: labelPrefix,
+            deltaChips: 25,
+            multX: 1.5,
+            chipsAfter: chips,
+            multAfter: Number((mult * xMultProduct).toFixed(2)),
+            highlightColor: 'purple',
+          });
+        }
+        break;
+      }
+      case 'furia_tablero': {
+        const gainX = cardsDestroyedCount * 0.5;
+        const nextBonusX = Number(((isImitator ? stateRef.xMultBonus : joker.xMultBonus) + gainX).toFixed(2));
+        const totalX = Number((1 + nextBonusX).toFixed(2));
+        if (totalX > 1) {
+          xMultProduct *= totalX;
+          steps.push({
+            id: makeUid('step'),
+            sourceType: 'joker',
+            sourceId: joker.uid,
+            label: labelPrefix,
+            multX: totalX,
+            chipsAfter: chips,
+            multAfter: Number((mult * xMultProduct).toFixed(2)),
+            highlightColor: 'purple',
+          });
+        }
+        return isImitator ? joker : { ...joker, xMultBonus: nextBonusX };
+      }
+      case 'el_cantaor': {
+        if (stateRef.bonusMult > 0) {
+          mult += stateRef.bonusMult;
+          steps.push({
+            id: makeUid('step'),
+            sourceType: 'joker',
+            sourceId: joker.uid,
+            label: labelPrefix,
+            deltaMult: stateRef.bonusMult,
+            chipsAfter: chips,
+            multAfter: Number((mult * xMultProduct).toFixed(2)),
+            highlightColor: 'amber',
+          });
+        }
+        break;
+      }
+      case 'caos_mazo': {
+        if (rivalCard && (playerCard.material !== 'none' || playerCard.seal !== 'none')) {
+          const cloneCard: PlayingCardData = {
+            ...rivalCard,
+            id: makeUid(`chaos_${rivalCard.suit}_${rivalCard.rank}`),
+            material: pickRandom(['oro', 'cristal', 'acero', 'nacarada']),
+            seal: Math.random() < 0.4 ? pickRandom(['rojo', 'dorado']) : 'none',
+          };
+          updatedDeck.push(cloneCard);
+        }
+        if (updatedDeck.length > 40) {
+          xMultProduct *= 2.5;
+          steps.push({
+            id: makeUid('step'),
+            sourceType: 'joker',
+            sourceId: joker.uid,
+            label: `${labelPrefix} (${updatedDeck.length} cartas)`,
+            multX: 2.5,
+            chipsAfter: chips,
+            multAfter: Number((mult * xMultProduct).toFixed(2)),
+            highlightColor: 'purple',
           });
         }
         break;
@@ -1019,6 +1264,21 @@ export function evaluateBazaScore(
     }
     return joker;
   });
+
+  // If Cristal or Tahúr destroyed cards AFTER Furia del Tablero in order, still scale any Furia del Tablero not yet updated?
+  // Already handled above because cardsDestroyedCount is computed from Cristal before jokers; if Tahúr destroys after Furia, grant +0.5x cleanly!
+  if (cardsDestroyedCount > 0) {
+    // Already included for Cristal; check if Tahúr destroyed a card after Furia was evaluated
+    // Safe fallback: if destroyedPlayedCard happened, boost furia_tablero instances that ran before Tahúr
+    if (destroyedPlayedCard) {
+      const tahurIdx = updatedJokers.findIndex((j) => j.id === 'el_tahur');
+      updatedJokers = updatedJokers.map((j, idx) =>
+        j.id === 'furia_tablero' && idx < tahurIdx
+          ? { ...j, xMultBonus: Number((j.xMultBonus + 0.5).toFixed(2)) }
+          : j,
+      );
+    }
+  }
 
   const finalPoints = Math.round(chips * mult * xMultProduct);
   steps.push({
@@ -1202,6 +1462,95 @@ export function applyConsumable(
     };
   }
 
+  if (cons.id === 'pacto_caos') {
+    const mats: CardMaterial[] = ['oro', 'cristal', 'acero', 'nacarada'];
+    const seals: CardSeal[] = ['rojo', 'dorado', 'none'];
+    const targetIndices = new Set(
+      shuffleArray(nextRun.playerDeck.map((_, idx) => idx)).slice(0, Math.min(6, nextRun.playerDeck.length)),
+    );
+    const mutatedIds = new Set<string>();
+    nextRun.playerDeck = nextRun.playerDeck.map((c, idx) => {
+      if (!targetIndices.has(idx)) return c;
+      mutatedIds.add(c.id);
+      return {
+        ...c,
+        material: pickRandom(mats),
+        seal: pickRandom(seals),
+      };
+    });
+    if (nextRun.round) {
+      const syncMut = (c: PlayingCardData) => {
+        if (!mutatedIds.has(c.id)) return c;
+        return nextRun.playerDeck.find((d) => d.id === c.id) || c;
+      };
+      nextRun.round.playerHand = nextRun.round.playerHand.map(syncMut);
+      nextRun.round.drawPile = nextRun.round.drawPile.map(syncMut);
+    }
+    nextRun.doblones += 15;
+    if (nextRun.consumables.length < nextRun.maxConsumables) {
+      const bonusCons = pickRandom(CONJURO_IDS);
+      nextRun.consumables.push({
+        uid: makeUid('cons'),
+        id: bonusCons,
+        sellValue: Math.max(1, Math.floor(CONSUMABLE_CATALOG[bonusCons].cost / 2)),
+      });
+    }
+    return {
+      ok: true,
+      message: 'Pacto del Caos: 6 cartas alteradas, +15 Doblones y +1 Conjuro.',
+      updatedRun: nextRun,
+    };
+  }
+
+  if (cons.id === 'pacto_leyenda') {
+    if (nextRun.jokers.length >= nextRun.maxJokers) {
+      return {
+        ok: false,
+        message: 'No tienes huecos libres de Parroquiano para Pacto Legendario.',
+        updatedRun: run,
+      };
+    }
+    const legendPool = ALL_JOKER_IDS.filter(
+      (id) =>
+        JOKER_CATALOG[id].rarity === 'Legendario' &&
+        !nextRun.jokers.some((j) => j.id === id),
+    );
+    const chosenId = pickRandom(
+      legendPool.length > 0
+        ? legendPool
+        : ALL_JOKER_IDS.filter((id) => JOKER_CATALOG[id].rarity === 'Legendario'),
+    );
+    nextRun.jokers.push({
+      uid: makeUid('joker'),
+      id: chosenId,
+      bonusMult: 0,
+      xMultBonus: 0,
+      sellValue: Math.max(1, Math.floor(JOKER_CATALOG[chosenId].cost / 2)),
+    });
+    const toDestroy = shuffleArray(nextRun.playerDeck.map((c) => c.id)).slice(
+      0,
+      Math.min(4, Math.max(0, nextRun.playerDeck.length - 8)),
+    );
+    const destroySet = new Set(toDestroy);
+    nextRun.playerDeck = nextRun.playerDeck.filter((c) => !destroySet.has(c.id));
+    if (nextRun.round) {
+      nextRun.round.playerHand = nextRun.round.playerHand.filter((c) => !destroySet.has(c.id));
+      nextRun.round.drawPile = nextRun.round.drawPile.filter((c) => !destroySet.has(c.id));
+    }
+    if (toDestroy.length > 0) {
+      nextRun.jokers = nextRun.jokers.map((j) =>
+        j.id === 'furia_tablero'
+          ? { ...j, xMultBonus: Number((j.xMultBonus + 0.5 * toDestroy.length).toFixed(2)) }
+          : j,
+      );
+    }
+    return {
+      ok: true,
+      message: `Pacto Legendario: invocas a ${JOKER_CATALOG[chosenId].name}; ${toDestroy.length} cartas destruidas.`,
+      updatedRun: nextRun,
+    };
+  }
+
   // Targeted Conjuros
   if (def.targetCount > 0 && targetCardIds.length === 0) {
     return { ok: false, message: 'Selecciona las cartas objetivo primero.', updatedRun: run };
@@ -1263,6 +1612,35 @@ export function applyConsumable(
       }
       return { ok: true, message: 'Sello Real: Sello Rojo estampado.', updatedRun: nextRun };
     }
+    case 'ritual_relampago': {
+      for (const cid of limitedIds) {
+        mutateCardInAllPools(cid, (c) => ({
+          ...c,
+          seal: 'dorado',
+          bonusChips: c.bonusChips + 20,
+        }));
+      }
+      return {
+        ok: true,
+        message: 'Ritual Dorado: Sello Dorado y +20 Fichas permanentes aplicados.',
+        updatedRun: nextRun,
+      };
+    }
+    case 'metamorfosis': {
+      for (const cid of limitedIds) {
+        mutateCardInAllPools(cid, (c) => {
+          const idx = ASCENSO_ORDER.indexOf(c.rank);
+          const nextRank =
+            idx === -1 || idx === ASCENSO_ORDER.length - 1 ? c.rank : ASCENSO_ORDER[idx + 1];
+          return { ...c, material: 'nacarada', rank: nextRank };
+        });
+      }
+      return {
+        ok: true,
+        message: 'Metamorfosis: carta convertida en Nacarada (+12M) y rango mejorado.',
+        updatedRun: nextRun,
+      };
+    }
     case 'ascenso': {
       for (const cid of limitedIds) {
         mutateCardInAllPools(cid, (c) => {
@@ -1295,10 +1673,10 @@ export function applyConsumable(
     }
     case 'la_guillotina': {
       const idSet = new Set(limitedIds);
+      const removed = nextRun.playerDeck.filter((c) => idSet.has(c.id)).length;
       nextRun.playerDeck = nextRun.playerDeck.filter((c) => !idSet.has(c.id));
       if (nextRun.round) {
         nextRun.round.playerHand = nextRun.round.playerHand.filter((c) => !idSet.has(c.id));
-        // Refill up to handSize if drawPile has cards so player isn't stuck
         const targetHandSize = getEffectiveHandSize(nextRun, nextRun.round.bossId);
         while (
           nextRun.round.playerHand.length < targetHandSize &&
@@ -1307,6 +1685,13 @@ export function applyConsumable(
           const next = nextRun.round.drawPile.pop();
           if (next) nextRun.round.playerHand.push(next);
         }
+      }
+      if (removed > 0) {
+        nextRun.jokers = nextRun.jokers.map((j) =>
+          j.id === 'furia_tablero'
+            ? { ...j, xMultBonus: Number((j.xMultBonus + 0.5 * removed).toFixed(2)) }
+            : j,
+        );
       }
       return {
         ok: true,
@@ -1319,25 +1704,41 @@ export function applyConsumable(
   }
 }
 
+function pickWeightedJoker(pool: JokerId[], hasLegendLicense: boolean): JokerId {
+  if (!hasLegendLicense || pool.length <= 1) {
+    return pickRandom(pool);
+  }
+  const weighted: JokerId[] = [];
+  for (const id of pool) {
+    const r = JOKER_CATALOG[id].rarity;
+    const w = r === 'Legendario' ? 4 : r === 'Raro' ? 3 : r === 'Poco Común' ? 2 : 1;
+    for (let k = 0; k < w; k++) weighted.push(id);
+  }
+  return pickRandom(weighted);
+}
+
 export function generateShopState(run: RunState): ShopState {
   const freeFirstVisit = run.activeTags.includes('tienda_gratis');
+  const hasLegendLicense = run.vouchersOwned.includes('licencia_leyenda');
   const ownedJokerIds = new Set(run.jokers.map((j) => j.id));
   const availableJokers = ALL_JOKER_IDS.filter((id) => !ownedJokerIds.has(id));
   const allConsIds: ConsumableId[] = [...CONJURO_IDS, ...REGLA_IDS, ...PACTO_IDS];
+
+  const applyDiscount = (rawCost: number) =>
+    freeFirstVisit ? 0 : hasLegendLicense ? Math.max(1, Math.floor(rawCost * 0.8)) : rawCost;
 
   const items: ShopItem[] = [];
   for (let i = 0; i < 2; i++) {
     const isJoker = i === 0 || Math.random() < 0.65;
     if (isJoker && availableJokers.length > 0) {
-      const chosen = pickRandom(
-        availableJokers.filter((id) => !items.some((it) => it.itemId === id)),
-      );
-      if (chosen) {
+      const remainingPool = availableJokers.filter((id) => !items.some((it) => it.itemId === id));
+      if (remainingPool.length > 0) {
+        const chosen = pickWeightedJoker(remainingPool, hasLegendLicense);
         items.push({
           uid: makeUid('shop_j'),
           kind: 'joker',
           itemId: chosen,
-          cost: freeFirstVisit ? 0 : JOKER_CATALOG[chosen].cost,
+          cost: applyDiscount(JOKER_CATALOG[chosen].cost),
           sold: false,
         });
         continue;
@@ -1348,7 +1749,7 @@ export function generateShopState(run: RunState): ShopState {
       uid: makeUid('shop_c'),
       kind: 'consumable',
       itemId: chosenCons,
-      cost: freeFirstVisit ? 0 : CONSUMABLE_CATALOG[chosenCons].cost,
+      cost: applyDiscount(CONSUMABLE_CATALOG[chosenCons].cost),
       sold: false,
     });
   }
@@ -1386,7 +1787,7 @@ export function generateShopState(run: RunState): ShopState {
     type,
     name: packMeta[type].name,
     description: packMeta[type].description,
-    cost: freeFirstVisit ? 0 : packMeta[type].cost,
+    cost: applyDiscount(packMeta[type].cost),
     opened: false,
   }));
 
@@ -1415,8 +1816,16 @@ export function generatePackChoices(
 } {
   if (packType === 'parroquianos') {
     const owned = new Set(run.jokers.map((j) => j.id));
-    const pool = shuffleArray(ALL_JOKER_IDS.filter((id) => !owned.has(id)));
-    return { jokers: pool.slice(0, 3) };
+    const hasLegend = run.vouchersOwned.includes('licencia_leyenda');
+    const available = ALL_JOKER_IDS.filter((id) => !owned.has(id));
+    const picked: JokerId[] = [];
+    while (picked.length < 3 && available.length > 0) {
+      const choice = pickWeightedJoker(available, hasLegend);
+      picked.push(choice);
+      const idx = available.indexOf(choice);
+      if (idx !== -1) available.splice(idx, 1);
+    }
+    return { jokers: picked };
   }
   if (packType === 'conjuros') {
     const pool = shuffleArray([...CONJURO_IDS, ...PACTO_IDS]);
@@ -1541,8 +1950,14 @@ export function updateRecordsAndUnlocks(
   if (run.ante >= 3 || run.bestSingleBaza >= 1000) {
     unlocked.add('oros');
   }
+  if (run.ante >= 4 || run.bestSingleBaza >= 2000) {
+    unlocked.add('caos');
+  }
   if (run.ante >= 5 || wonAnte8 || records.runsWon > 0) {
     unlocked.add('sin_muestra');
+  }
+  if (run.ante >= 6 || run.bestSingleBaza >= 4000) {
+    unlocked.add('arrastre_eterno');
   }
   if (wonAnte8 || records.runsWon > 0) {
     unlocked.add('cristal');

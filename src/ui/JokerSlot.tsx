@@ -50,13 +50,15 @@ export const JokerSlot: React.FC<JokerSlotProps> = ({
   const def = JOKER_CATALOG[joker.id];
 
   const liveProgress =
-    joker.id === 'siete_muestra' && joker.bonusMult > 0
+    (joker.id === 'siete_muestra' ||
+      joker.id === 'croupier_corrupto' ||
+      joker.id === 'el_mesonero' ||
+      joker.id === 'el_cantaor') &&
+    joker.bonusMult > 0
       ? `Acumulado: +${joker.bonusMult} Mult`
-      : joker.id === 'croupier_corrupto' && joker.bonusMult > 0
-        ? `Acumulado: +${joker.bonusMult} Mult`
-        : joker.id === 'puro_arrastre' && joker.xMultBonus > 0
-          ? `Acumulado: x${(1 + joker.xMultBonus).toFixed(2)} Mult`
-          : undefined;
+      : (joker.id === 'puro_arrastre' || joker.id === 'furia_tablero') && joker.xMultBonus > 0
+        ? `Acumulado: x${(1 + joker.xMultBonus).toFixed(2)} Mult`
+        : undefined;
 
   return (
     <div
@@ -69,11 +71,11 @@ export const JokerSlot: React.FC<JokerSlotProps> = ({
         }
       }}
       onDrop={() => canReorder && onDrop?.(index)}
-      className={`relative flex flex-col items-center rounded-xl border bg-white dark:bg-neutral-900 p-2 transition-transform duration-150 ${
+      className={`relative overflow-hidden flex flex-col items-center rounded-xl border bg-white dark:bg-neutral-900 p-2 transition-transform duration-150 ${
         RARITY_STYLES[def.rarity]
-      } ${
+      } ${def.rarity === 'Legendario' ? 'foil-shimmer' : ''} ${
         highlighted
-          ? 'ring-2 ring-amber-400 -translate-y-1.5 shadow-lg shadow-amber-500/20'
+          ? 'ring-2 ring-amber-400 -translate-y-1.5 scale-105 shadow-lg shadow-amber-500/25'
           : 'shadow-sm hover:-translate-y-0.5'
       } ${debilitated ? 'opacity-50 grayscale' : ''} w-[104px] sm:w-[116px] shrink-0`}
     >

@@ -445,13 +445,13 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
           <div className="space-y-3.5 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
             <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-4 space-y-1.5">
               <h4 className="font-extrabold text-neutral-900 dark:text-white">
-                Parroquianos (20 Comodines)
+                Parroquianos (28 Comodines)
               </h4>
               <p>
                 Son tus aliados pasivos. Puedes <strong>reordenarlos</strong> arrastrando o con las
-                flechas (← / →): el orden importa cuando quieres colocar multiplicadores{' '}
-                <em>xMult</em> después de sumadores <em>+Mult</em>, o para proteger a tu mejor
-                Parroquiano frente al Jefe <em>El Inquisidor</em>.
+                flechas (← / →): el orden es clave para colocar <em>El Imitador</em> a la izquierda de tu
+                mejor Parroquiano, situar multiplicadores <em>xMult</em> tras sumadores <em>+Mult</em>, o
+                protegerte frente a <em>El Inquisidor</em>.
               </p>
             </div>
 

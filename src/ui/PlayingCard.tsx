@@ -29,6 +29,8 @@ interface PlayingCardProps {
   debilitated?: boolean;
   popText?: string | null;
   size?: 'sm' | 'md' | 'lg';
+  animType?: 'none' | 'deal' | 'slam' | 'rival-slam';
+  animDelayMs?: number;
   onClick?: () => void;
 }
 
@@ -43,6 +45,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   debilitated = false,
   popText = null,
   size = 'md',
+  animType = 'none',
+  animDelayMs = 0,
   onClick,
 }) => {
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
@@ -81,8 +85,20 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     }
   }
 
+  const animClass =
+    animType === 'deal'
+      ? 'animate-card-deal'
+      : animType === 'slam'
+        ? 'animate-card-slam'
+        : animType === 'rival-slam'
+          ? 'animate-rival-slam'
+          : '';
+
   const cardButton = (
-    <div className="relative inline-flex flex-col items-center">
+    <div
+      style={animType === 'deal' && animDelayMs > 0 ? { animationDelay: `${animDelayMs}ms` } : undefined}
+      className={`relative inline-flex flex-col items-center ${animClass}`}
+    >
       {popText && (
         <div className="pointer-events-none absolute -top-8 left-1/2 z-40 whitespace-nowrap rounded-md bg-neutral-900 dark:bg-white px-2.5 py-1 text-xs sm:text-sm font-bold font-mono-tabular text-white dark:text-neutral-950 shadow-lg animate-float-pop">
           {popText}
@@ -98,10 +114,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         aria-label={title}
         style={{
           transform: `perspective(650px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) ${
-            selected ? 'translateY(-10px)' : highlighted ? 'translateY(-6px) scale(1.04)' : ''
+            selected ? 'translateY(-10px)' : highlighted ? 'translateY(-6px) scale(1.05)' : ''
           }`,
         }}
-        className={`relative ${sizeClass} rounded-xl transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+        className={`relative overflow-hidden ${sizeClass} rounded-xl transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
           disabled
             ? 'opacity-45 grayscale cursor-not-allowed'
             : onClick
@@ -111,7 +127,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           selected
             ? 'ring-2 ring-blue-500 shadow-lg shadow-blue-500/25'
             : highlighted
-              ? 'ring-2 ring-amber-400 shadow-xl shadow-amber-500/25'
+              ? 'ring-2 ring-amber-400 shadow-xl shadow-amber-500/30'
               : 'shadow-md'
         }`}
       >

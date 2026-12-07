@@ -187,6 +187,25 @@ class SoundEngine {
     this.playTone(587.33, 0.16, 'triangle', 0.12, 0.08, 783.99);
   }
 
+  public playPackOpen(): void {
+    const notes = [392, 493.88, 587.33, 783.99];
+    this.playNoiseBurst(0.11, 0.14, 2400, 0);
+    notes.forEach((f, idx) => {
+      this.playTone(f, 0.14, 'triangle', 0.11, idx * 0.045, f * 1.04);
+    });
+  }
+
+  public playPactTrigger(): void {
+    this.playTone(146.83, 0.36, 'sawtooth', 0.11, 0, 110);
+    this.playTone(220, 0.34, 'triangle', 0.12, 0.04, 196);
+    this.playTone(440, 0.38, 'sine', 0.1, 0.09, 587.33);
+  }
+
+  public playStreakFire(): void {
+    this.playTone(587.33, 0.12, 'triangle', 0.11, 0, 880);
+    this.playTone(880, 0.16, 'sine', 0.1, 0.06, 1174.66);
+  }
+
   public playBossAlert(): void {
     this.playTone(164.81, 0.24, 'sawtooth', 0.12, 0, 146.83);
     this.playTone(130.81, 0.34, 'sawtooth', 0.13, 0.22, 98);
